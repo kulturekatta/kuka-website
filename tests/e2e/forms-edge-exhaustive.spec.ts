@@ -1,4 +1,9 @@
 import { expect, test, type Locator } from "@playwright/test";
+import {
+  completionFormCases,
+  openCompletionForm,
+  prepareValidCompletionForm,
+} from "./helpers/completion";
 import { fillRequiredFields, preparePage } from "./helpers/site";
 
 type FormCase = {
@@ -26,12 +31,6 @@ const formCases: FormCase[] = [
     selector: "#organization-inquiry form",
     endpoint: "/api/organization-inquiry",
   },
-  {
-    name: "Growth Clinic",
-    route: "/katta-studio#growth-clinic-form",
-    selector: "#growth-clinic-contact-form",
-    endpoint: "/api/growth-clinic",
-  },
 ];
 
 const sequentialFormCases: SequentialFormCase[] = [
@@ -56,6 +55,14 @@ const sequentialFormCases: SequentialFormCase[] = [
   },
 ];
 
+const floatingCompletionFormCase = completionFormCases.find(
+  (formCase) => formCase.floating,
+);
+
+if (!floatingCompletionFormCase) {
+  throw new Error("Floating contact completion case is missing");
+}
+
 async function prepareValidForm(form: Locator) {
   await fillRequiredFields(form);
 
@@ -71,11 +78,6 @@ async function prepareValidForm(form: Locator) {
     await interestOptions.first().check();
   }
 
-  const brandName = form.locator('input[name="brandName"]:visible').first();
-  if ((await brandName.count()) > 0) {
-    await brandName.fill("Automated exhaustive test");
-    await expect(brandName).toHaveValue("Automated exhaustive test");
-  }
 }
 
 function submitButton(form: Locator) {
@@ -153,7 +155,7 @@ for (const formCase of formCases) {
     });
 
     await submitButton(form).click();
-    await expect(page.getByText(/confirmation email is on its way/i).first()).toBeVisible();
+    await expect(page.getByRole("status").first()).toBeVisible();
     expect(capturedPayload?.[fieldName ?? ""]).toBe(specialText);
     await expect(page.locator("script").filter({ hasText: "text only" })).toHaveCount(0);
   });
@@ -214,7 +216,6 @@ await privacyTab.close();
 test("@exhaustive FORM-FLOAT-ERR floating contact retains data and focuses a server error", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
   await page.route("**/api/floating-contact", async (route) => {
     await route.fulfill({
       status: 503,
@@ -222,12 +223,10 @@ test("@exhaustive FORM-FLOAT-ERR floating contact retains data and focuses a ser
       body: JSON.stringify({ success: false, message: "Temporary floating-form failure." }),
     });
   });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Open contact form" }).click();
 
+  const form = await openCompletionForm(page, floatingCompletionFormCase);
+  await prepareValidCompletionForm(form);
   const dialog = page.getByRole("dialog", { name: "Let’s start a conversation." });
-  const form = dialog.locator("form");
-  await prepareValidForm(form);
   const name = form.locator('input[name="name"]');
   await name.fill("Floating retention test");
   await submitButton(form).click();
@@ -241,7 +240,6 @@ test("@exhaustive FORM-FLOAT-ERR floating contact retains data and focuses a ser
 test("@exhaustive FORM-FLOAT-LOAD floating contact disables submit and prevents duplicate requests", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
   let requests = 0;
   await page.route("**/api/floating-contact", async (route) => {
     requests += 1;
@@ -252,10 +250,8 @@ test("@exhaustive FORM-FLOAT-LOAD floating contact disables submit and prevents 
       body: JSON.stringify({ success: true, message: "Mock accepted." }),
     });
   });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Open contact form" }).click();
-  const form = page.getByRole("dialog", { name: "Let’s start a conversation." }).locator("form");
-  await prepareValidForm(form);
+  const form = await openCompletionForm(page, floatingCompletionFormCase);
+  await prepareValidCompletionForm(form);
   const button = submitButton(form);
 
   const firstRequest = page.waitForRequest((request) =>
@@ -265,7 +261,7 @@ test("@exhaustive FORM-FLOAT-LOAD floating contact disables submit and prevents 
   await firstRequest;
   await expect(button).toBeDisabled();
   await form.evaluate((element) => (element as HTMLFormElement).requestSubmit());
-  await expect(page.getByText(/confirmation email is on its way/i).first()).toBeVisible();
+  await expect(page.getByRole("status").first()).toBeVisible();
   expect(requests).toBe(1);
 });
 
@@ -289,7 +285,7 @@ for (const formCase of sequentialFormCases) {
     await prepareValidForm(form);
     await submitButton(form).click();
     await expect.poll(() => payloads.length).toBe(1);
-    await expect(page.getByText(/confirmation email is on its way/i).first()).toBeVisible();
+    await expect(page.getByRole("status").first()).toBeVisible();
 
     await formCase.prepareForAnother?.(page);
     form = page.locator(formCase.selector).first();
@@ -327,7 +323,7 @@ test("@exhaustive FORM-OFFLINE main Contact retains data offline and succeeds af
     });
   });
   await submitButton(form).click();
-  await expect(page.getByText(/confirmation email is on its way/i).first()).toBeVisible();
+  await expect(page.getByRole("status").first()).toBeVisible();
 });
 
 test("@exhaustive FORM-MOBILE visible fields and controls stay inside a 390px viewport", async ({

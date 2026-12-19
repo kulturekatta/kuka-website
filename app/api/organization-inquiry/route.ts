@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     const experienceFormat = cleanText(body.experienceFormat, 160);
     const interests = cleanList(body.interests);
     const budget = cleanText(body.budget, 120);
-    const details = cleanText(body.details, 3000);
+    const details = cleanText(body.details, 3500);
     const referralSource = cleanText(body.referralSource, 160);
 
 
@@ -99,12 +99,8 @@ export async function POST(request: Request) {
       !organizationName ||
       !organizationType ||
       !city ||
-      !experienceGoal ||
       !participantCount ||
-      !experienceFormat ||
-      interests.length === 0 ||
-      !budget ||
-      !details
+      !(details || experienceGoal)
     ) {
       return NextResponse.json(
         { success: false, message: "Please complete all required fields." },
@@ -151,14 +147,14 @@ export async function POST(request: Request) {
         { label: "Organization type", value: organizationType },
         { label: "Organization website", value: organizationWebsite },
         { label: "City / location", value: city },
-        { label: "Desired outcome", value: experienceGoal },
+        ...(experienceGoal && details ? [{ label: "Desired outcome", value: experienceGoal }] : []),
         { label: "Participant count", value: participantCount },
         { label: "Participant profile", value: participantProfile },
         { label: "Preferred timeline", value: preferredTimeline },
         { label: "Preferred format", value: experienceFormat },
         { label: "Areas of interest", value: interests },
         { label: "Approximate budget", value: budget },
-        { label: "Additional details", value: details },
+        { label: "What you are planning", value: details || experienceGoal },
         { label: "Referral source", value: referralSource },
         ...attributionEmailFields(body),
       ],

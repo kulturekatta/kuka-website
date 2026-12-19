@@ -48,7 +48,7 @@ for (const width of mobileWidths) {
         );
       }
 
-      await expect(page.locator('[data-testid="experiences-hero-actions"] a')).toHaveCount(2);
+      await expect(page.locator('[data-testid="experiences-hero-actions"] a')).toHaveCount(3);
     });
   });
 }

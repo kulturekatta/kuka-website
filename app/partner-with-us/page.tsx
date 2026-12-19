@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SemanticIcon from "../components/SemanticIcon";
+import IconLead from "../components/IconLead";
 import PartnerForm from "./PartnerForm";
 
 export const metadata: Metadata = {
@@ -10,106 +11,53 @@ export const metadata: Metadata = {
 };
 
 const partnershipWays = [
-  {
-    icon: "🎨",
-    title: "Create & facilitate",
-    description:
-      "Lead workshops, walks, demonstrations or hands-on cultural experiences.",
-  },
-  {
-    icon: "🏡",
-    title: "Offer a space",
-    description:
-      "Host experiences at a venue, studio, home or other cultural space.",
-  },
-  {
-    icon: "🏫",
-    title: "Collaborate as an institution",
-    description:
-      "Co-create experiences with schools, institutions or cultural organizations.",
-  },
-  {
-    icon: "💡",
-    title: "Bring another idea",
-    description:
-      "Suggest an interesting partnership, collaboration or new format.",
-  },
+  { title: "Artists, makers & facilitators", description: "Share your craft, knowledge or practice.", icon: "🎨" },
+  { title: "Venues & cultural spaces", description: "Give meaningful experiences a place to happen.", icon: "🏡" },
+  { title: "Institutions & communities", description: "Co-create cultural and learning programs.", icon: "🏫" },
+  { title: "Brands & sponsors", description: "Support or collaborate on relevant experiences.", icon: "🤝" },
+  { title: "Storytellers & creators", description: "Document and share cultural stories.", icon: "🎙️" },
+  { title: "Other collaborators", description: "Bring an idea that doesn’t fit neatly into a box.", icon: "💡" },
 ];
 
 export default function PartnerWithUsPage() {
   return (
-    <div className="kk-page-root kk-section-light min-h-screen">
+    <div className="kk-page-root kk-site-bg min-h-screen">
       <section className="kk-section-light kk-hero-padding">
         <div className="kk-container text-center">
-          <div className="mb-6 flex justify-center">
-            <SemanticIcon icon="🤝" label="Partner With Us" size="page" />
-          </div>
-          <p className="kk-page-label text-[var(--kk-accent)]">
-            Make Something Together
-          </p>
-          <h1 className="kk-page-heading mx-auto mt-6 max-w-4xl">
-            Partner With Us
-          </h1>
-          <p className="kk-page-intro mx-auto mt-8 max-w-3xl">
-            KultureKatta works with people and spaces that make culture
-            something we do, not just watch. Artists, makers, facilitators,
-            venues, institutions and independent collaborators are welcome
-            to introduce themselves.
-          </p>
+          <IconLead icon="🤝" label="Partner With Us" size="page" align="center" />
+          <h1 className="kk-page-heading mx-auto mt-6 max-w-5xl">Good things happen when curious people collaborate.</h1>
+          <p className="kk-body-large mx-auto mt-5 max-w-3xl">Have a skill, a space, a story, an idea or something wonderfully difficult to categorize? Let’s explore what we could create together.</p>
+          <a href="#partner-enquiry" className="kk-button-dark mt-8">Introduce yourself</a>
         </div>
       </section>
-
-      <section className="kk-section-light kk-section-padding" aria-labelledby="ways-to-partner-heading">
+      <section className="kk-section-cream kk-section-padding">
         <div className="kk-container">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-5 flex justify-center">
-              <SemanticIcon icon="🧩" label="Ways to collaborate" size="section" />
-            </div>
-            <p className="kk-section-label">Ways to Collaborate</p>
-            <h2 id="ways-to-partner-heading" className="kk-section-heading mt-6">
-              There is more than one way to make a katta happen.
-            </h2>
-          </div>
-
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {partnershipWays.map((way) => (
-              <article
-                key={way.title}
-                className="kk-card kk-card--centered kk-card--interactive !flex !flex-col !items-center !justify-start"
-              >
-                <div className="flex w-full shrink-0 justify-center">
-                  <SemanticIcon icon={way.icon} label={way.title} size="card" />
-                </div>
-                <h3 className="kk-card-title mt-5 flex min-h-[3.2em] w-full items-center justify-center text-center">
-                  {way.title}
-                </h3>
-                <p className="kk-card-body mt-4 w-full text-center">
-                  {way.description}
-                </p>
+          <h2 id="ways-to-partner-heading" className="kk-section-heading text-center">Ways to collaborate</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {partnershipWays.map(({ title, description, icon }) => (
+              <article key={title} className="rounded-3xl border border-black/10 bg-white p-6">
+                <SemanticIcon icon={icon} label={title} size="card" />
+                <h3 className="kk-card-title mt-4">{title}</h3>
+                <p className="kk-body mt-2">{description}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
-
-      <section className="kk-section-light kk-section-padding" aria-labelledby="partner-enquiry-heading">
+      <section className="kk-section-light kk-section-padding">
         <div className="kk-container">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-5 flex justify-center">
-              <SemanticIcon icon="📝" label="Introduce yourself" size="section" />
-            </div>
-            <p className="kk-section-label">Start a Conversation</p>
-            <h2 id="partner-enquiry-heading" className="kk-section-heading mt-6">
-              Tell us what you have in mind.
-            </h2>
-            <p className="kk-body-large mt-6">
-              Tell us about your work, your space or an idea you would like
-              to explore with KuKa.
-            </p>
+          <h2 className="kk-section-heading text-center">Better together</h2>
+          <p className="kk-body-large mx-auto mt-4 max-w-4xl text-center">Introduce yourself. Explore the possibilities with us. Agree on the format, responsibilities and commercial arrangements. Bring the experience to life.</p>
+        </div>
+      </section>
+      <section id="partner-enquiry" className="kk-section-cream kk-section-padding scroll-mt-24" aria-labelledby="partner-enquiry-heading">
+        <div className="kk-container">
+          <div className="mx-auto max-w-5xl text-left">
+            <IconLead icon="🤝" label="Collaboration inquiry" size="page" />
+            <h2 id="partner-enquiry-heading" className="kk-section-heading mt-3">Collaboration inquiry</h2>
+            <p className="kk-body-large mt-5 max-w-2xl">Tell us about your work, space or idea. Fields marked * are required.</p>
           </div>
-          <div className="mx-auto mt-12 max-w-3xl">
-            <PartnerForm />
-          </div>
+          <PartnerForm />
         </div>
       </section>
     </div>

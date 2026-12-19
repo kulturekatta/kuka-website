@@ -7,8 +7,14 @@ import {
 
 const retiredRecruitmentRoutes = new Set([
   "/work-with-us",
-  "/katta-studio/work-with-us",
 ]);
+
+const retiredStudioRoutes = [
+  "/katta-studio",
+  "/katta-studio/growth-clinic",
+  "/katta-studio/festive-business",
+  "/katta-studio/work-with-us",
+];
 
 test.beforeEach(async ({ page }) => {
   await preparePage(page);
@@ -41,12 +47,22 @@ test("the intentional missing route returns the 404 response", async ({ page }) 
   expect(response?.status()).toBe(404);
 });
 
+test("public entry points expose no Studio brand links or contact choice", async ({ page }) => {
+  for (const route of ["/", "/contact", "/about", "/our-team", "/search?q=studio"]) {
+    await page.goto(route, { waitUntil: "domcontentloaded" });
+    await expect(page.locator('a[href^="/katta-studio"]')).toHaveCount(0);
+    await expect(page.getByText("Katta Studio", { exact: true })).toHaveCount(0);
+    await expect(page.locator('option[value="studio"]')).toHaveCount(0);
+  }
+});
+
 for (const [source, destination] of redirectCases) {
   test(`redirect: ${source} → ${destination}`, async ({ page }) => {
     const response = await page.goto(source, { waitUntil: "domcontentloaded" });
 
     expect(response?.status()).toBeLessThan(400);
-    expect(new URL(page.url()).pathname).toBe(destination);
+    const { pathname, hash } = new URL(page.url());
+    expect(pathname + hash).toBe(destination);
   });
 }
 
@@ -54,6 +70,21 @@ for (const route of retiredRecruitmentRoutes) {
   test(`retired recruitment route returns 404: ${route}`, async ({ page }) => {
     const response = await page.goto(route, { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(404);
+  });
+}
+
+for (const route of retiredStudioRoutes) {
+  test(`retired Studio route returns 404 without an interim redirect: ${route}`, async ({ page }) => {
+    const response = await page.goto(route, { waitUntil: "domcontentloaded" });
+    expect(response?.status()).toBe(404);
+    expect(new URL(page.url()).pathname).toBe(route);
+  });
+}
+
+for (const endpoint of ["/api/growth-clinic", "/api/festive-business"]) {
+  test(`retired Studio endpoint is unavailable: ${endpoint}`, async ({ request }) => {
+    const response = await request.post(endpoint, { data: {} });
+    expect(response.status()).toBe(404);
   });
 }
 

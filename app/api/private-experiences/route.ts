@@ -12,6 +12,7 @@ const experienceTypes = new Set([
   "Art, craft or creative workshop", "Food and drink", "Music or performing arts",
   "Walk, trail or exploration", "Wellness and mindful experiences",
   "Games, stories or conversation", "A combination of experiences", "Something else / not sure yet",
+  "Help me choose", "Something custom",
 ]);
 const venueOptions = new Set(["", "At my location", "Please suggest a venue", "Outdoors", "Not sure yet"]);
 
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
         { label: "Phone / WhatsApp", value: phone }, { label: "City / location", value: city },
         { label: "Experience type", value: experienceType }, { label: "Occasion", value: occasion },
         { label: "Preferred date", value: preferredDate }, { label: "Participants", value: participants },
-        { label: "Venue preference", value: venuePreference }, { label: "Approximate budget", value: budget },
+        { label: "Venue preference", value: venuePreference }, { label: "Approximate total budget", value: budget },
         { label: "Additional details", value: message },
         ...attributionEmailFields(body),
       ],

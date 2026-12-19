@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import IconLead from "../components/IconLead";
 import SemanticIcon from "../components/SemanticIcon";
+import { legalPages } from "../data/legalPages";
+import { archiveCategoryLabel, archivedExperienceHref, getArchiveExperiences, pastExperiencesPath } from "../data/archiveExperiences";
 
 export const metadata: Metadata = {
   title: "Search KultureKatta",
@@ -24,7 +27,7 @@ type SearchPageProps = {
 const searchableItems = [
   {
     icon: "🏠",
-    title: "Home",
+    title: "KultureKatta",
     href: "/",
     type: "Page",
     description:
@@ -33,7 +36,7 @@ const searchableItems = [
   },
   {
     icon: "📖",
-    title: "About",
+    title: "About KultureKatta",
     href: "/about",
     type: "Page",
     description:
@@ -42,7 +45,7 @@ const searchableItems = [
   },
   {
     icon: "🎪",
-    title: "Experiences",
+    title: "Explore Experiences",
     href: "/experiences",
     type: "Page",
     description:
@@ -102,13 +105,14 @@ const searchableItems = [
   },
   {
     icon: "💬",
-    title: "Talks & Conversations",
+    title: "Talks & Salons",
     href: "/experiences/talks",
     type: "Experience Category",
     description:
       "Storytelling, salons, discussions, expert sessions, ideas, and cultural conversations.",
     keywords: [
       "talks",
+      "talks & conversations",
       "conversation",
       "storytelling",
       "salon",
@@ -137,19 +141,28 @@ const searchableItems = [
   },
   {
     icon: "🎬",
-    title: "Theater & Films",
+    title: "Stories & Screen",
     href: "/experiences/stories",
     type: "Experience Category",
     description:
-      "Film screenings, theater, acting, screen culture, storytelling, scripts, and performance.",
+      "Explore theater, film, oral histories, puppetry, visual storytelling, memoir, and screen-led culture.",
     keywords: [
+      "stories",
       "theater",
+      "theater & films",
+      "film screenings",
       "films",
       "movies",
       "acting",
       "screen",
+      "screen culture",
       "stage",
       "cinema",
+      "oral history",
+      "puppetry",
+      "storytelling",
+      "scripts",
+      "performance",
     ],
   },
   {
@@ -170,7 +183,7 @@ const searchableItems = [
   },
   {
     icon: "🌿",
-    title: "Wellness & Slowing Down",
+    title: "Wellness & Slowing Down Experiences",
     href: "/experiences/wellness",
     type: "Experience Category",
     description:
@@ -187,7 +200,7 @@ const searchableItems = [
   },
   {
     icon: "🏢",
-    title: "For Organizations",
+    title: "Culture-Led Programs for Organizations",
     href: "/for-organizations",
     type: "Page",
     description:
@@ -204,41 +217,8 @@ const searchableItems = [
     ],
   },
   {
-    icon: "🧰",
-    title: "Katta Studio",
-    href: "/katta-studio",
-    type: "Page",
-    description:
-      "Creative cultural studio for content, storytelling, collaborations, documentation, and cultural media.",
-    keywords: [
-      "katta studio",
-      "studio",
-      "content",
-      "stories",
-      "media",
-      "collaboration",
-    ],
-  },
-  {
-    icon: "🎭",
-    title: "Stories & Screen",
-    href: "/experiences/stories",
-    type: "Experience Category",
-    description:
-      "Explore theater, film, oral histories, puppetry, visual storytelling, memoir, and screen-led culture.",
-    keywords: [
-      "stories",
-      "theater",
-      "film",
-      "cinema",
-      "oral history",
-      "puppetry",
-      "storytelling",
-    ],
-  },
-  {
     icon: "✉️",
-    title: "Contact",
+    title: "Contact KultureKatta",
     href: "/contact",
     type: "Page",
     description:
@@ -252,16 +232,43 @@ const searchableItems = [
       "partnership",
     ],
   },
+  {
+    icon: "🌈 🌦️",
+    title: "Moods & Moments",
+    href: "/moods-and-moments",
+    type: "Page",
+    description: "Find experiences by how you feel, by the season or by the time you have.",
+    keywords: ["moods and moments", "explore by mood", "explore by moment", "rituals", "seasons", "rhythms", "rainy days"],
+  },
+  {
+    icon: "📸 🎪",
+    title: "The Katta Archives",
+    href: pastExperiencesPath,
+    type: "Page",
+    description: "Browse past KultureKatta experiences by year, month, category, city or format.",
+    keywords: ["archive", "past experiences", "past workshops", "event history"],
+  },
+  ...legalPages.map((page) => ({ ...page, type: "Legal Page" })),
 ];
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const params = await searchParams;
   const query = params?.q?.trim() || "";
   const normalizedQuery = query.toLowerCase();
+  const archivedItems = normalizedQuery
+    ? getArchiveExperiences().map((experience) => ({
+        icon: "📸",
+        title: experience.title,
+        href: archivedExperienceHref(experience.slug),
+        type: "Past Experience",
+        description: experience.description,
+        keywords: [experience.city, experience.date, experience.format, archiveCategoryLabel(experience.categorySlug)],
+      }))
+    : [];
 
   const results =
     normalizedQuery.length > 0
-      ? searchableItems.filter((item) => {
+      ? [...searchableItems, ...archivedItems].filter((item) => {
           const searchableText = [
             item.title,
             item.type,
@@ -278,18 +285,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   return (
     <div className="kk-page-root min-h-screen kk-section-light">
       <section className="kk-section-light px-6 py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-6 flex justify-start">
-            <SemanticIcon icon="🔎" label="Search KultureKatta" size="page" />
-          </div>
+        <div className="mx-auto max-w-6xl text-center">
+          <IconLead icon="🔎" label="Search KultureKatta" size="page" align="center" className="mb-6" />
 
           <p className="kk-page-label text-[var(--kk-accent)]">
             Search KultureKatta
           </p>
 
-          <h1 className="kk-page-heading max-w-4xl">Find your next katta.</h1>
+          <h1 className="kk-page-heading mx-auto max-w-4xl">Find your next katta.</h1>
 
-          <p className="kk-page-intro mt-6 max-w-3xl">
+          <p className="kk-page-intro mx-auto mt-6 max-w-3xl">
             Search for workshops, walks, music, food, pottery, heritage,
             stories, organizations, schools, and more.
           </p>
@@ -297,7 +302,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           <form
             action="/search"
             role="search"
-            className="mt-10 flex max-w-3xl flex-col gap-4 sm:flex-row"
+            className="mx-auto mt-10 flex max-w-3xl flex-col gap-4 sm:flex-row"
           >
             <SemanticIcon
               icon="⌨️"
@@ -331,12 +336,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       <section className="kk-section-light px-6 pb-20 pt-16">
         <div className="mx-auto max-w-6xl">
           {query.length === 0 ? (
-            <div className="kk-panel">
-              <SemanticIcon icon="💡" label="Start with a word" size="section" />
+            <div className="kk-panel text-center">
+              <IconLead icon="💡" label="Start with a word" align="center" />
 
               <h2 className="kk-section-heading mt-5">Start with a word.</h2>
 
-              <p className="kk-body mt-4 max-w-2xl">
+              <p className="kk-body mx-auto mt-4 max-w-2xl">
                 Try searching for pottery, music, walks, games, schools,
                 workshops, stories, or corporate experiences.
               </p>
@@ -363,9 +368,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                           size="card"
                         />
 
-                        <p className="kk-eyebrow mb-2 mt-5">{item.type}</p>
-
-                        <h2 className="kk-card-title transition group-hover:underline group-hover:underline-offset-8">
+                        <h2 className="kk-card-title mt-5 transition group-hover:underline group-hover:underline-offset-8">
                           {item.title}
                         </h2>
 
@@ -383,12 +386,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               </div>
             </>
           ) : (
-            <div className="kk-panel">
-              <SemanticIcon icon="🕵️" label="No results" size="section" />
+            <div className="kk-panel text-center">
+              <IconLead icon="🕵️" label="No results" align="center" />
 
               <h2 className="kk-section-heading mt-5">No results found.</h2>
 
-              <p className="kk-body mt-4 max-w-2xl">
+              <p className="kk-body mx-auto mt-4 max-w-2xl">
                 We could not find anything for{" "}
                 <span className="font-semibold text-black">“{query}”</span>. Try
                 a broader word like workshops, walks, music, games, schools,

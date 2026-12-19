@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "archive:admin": "node scripts/archive-admin/server.mjs",
     "lint": "eslint",
     "audit:icons": "node scripts/icon-audit.cjs",
     "test:e2e": "playwright test --project=chromium",

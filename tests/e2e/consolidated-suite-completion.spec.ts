@@ -74,7 +74,6 @@ test("@completion NAV-MOBILE-ACTIVE every mobile primary route exposes its curre
     "/for-organizations",
     "/private-experiences",
     "/about",
-    "/katta-studio",
     "/experiences/upcoming",
   ];
 
@@ -105,7 +104,7 @@ test("@completion NAV-REDIRECT-ONCE every legacy route redirects directly to its
     const location = response.headers().location;
     expect(location, `${source} has no Location header`).toBeTruthy();
     const resolved = new URL(location || "", baseURL as string);
-    expect(resolved.pathname, `${source} adds an unexpected redirect hop`).toBe(destination);
+    expect(resolved.pathname + resolved.hash, `${source} adds an unexpected redirect hop`).toBe(destination);
 
     const destinationResponse = await request.get(destination, { maxRedirects: 0 });
     expect(
@@ -119,11 +118,11 @@ test("@completion NAV-REDIRECT-ONCE every legacy route redirects directly to its
 for (const route of publicRoutes) {
   test(`@completion NAV-ANCHORS ${route} reveals existing targets below any fixed header`, async ({ page }) => {
     test.setTimeout(90_000);
-    await page.goto(route, { waitUntil: "domcontentloaded" });
+    await page.goto(route, { waitUntil: "load" });
 
     const selector = 'main#main-content a[href*="#"]';
     const anchors = await page.locator(selector).evaluateAll((links) =>
-      links.flatMap((link, index) => {
+      links.flatMap((link) => {
         const style = getComputedStyle(link);
         const rect = link.getBoundingClientRect();
         if (
@@ -138,7 +137,7 @@ for (const route of publicRoutes) {
         const href = (link as HTMLAnchorElement).getAttribute("href") || "";
         const destination = new URL(href, window.location.href);
         return destination.hash && destination.origin === window.location.origin
-          ? [{ index, href, pathname: destination.pathname, hash: destination.hash }]
+          ? [{ href, pathname: destination.pathname, hash: destination.hash }]
           : [];
       }),
     );
@@ -149,18 +148,20 @@ for (const route of publicRoutes) {
         // Revisit the source only when the previous anchor led to another route.
         // Do not reload the source for each same-page anchor.
         if (new URL(page.url()).pathname !== new URL(route, page.url()).pathname) {
-          await page.goto(route, { waitUntil: "domcontentloaded" });
+          await page.goto(route, { waitUntil: "load" });
         }
 
         await page.addStyleTag({
           content: "html { scroll-behavior: auto !important; }",
         });
-        const link = page.locator(selector).nth(anchor.index);
+        const link = page
+          .locator(`main#main-content a[href="${anchor.href}"]:visible`)
+          .first();
         await expect(link, `Missing source anchor ${route} -> ${anchor.href}`).toHaveAttribute(
           "href",
           anchor.href,
         );
-        await link.evaluate((element: HTMLAnchorElement) => element.click());
+        await link.click();
 
         await expect.poll(
           () => {
@@ -213,10 +214,10 @@ await Promise.all([
 ]);
 
 await Promise.all([
-  page.waitForURL(/\/katta-studio\/?$/, { timeout: 30_000 }),
+  page.waitForURL(/\/private-experiences\/?$/, { timeout: 30_000 }),
   page
     .getByRole("navigation", { name: "Primary navigation" })
-    .getByRole("link", { name: "Katta Studio", exact: true })
+    .getByRole("link", { name: "Private Experiences", exact: true })
     .click(),
 ]);
 
@@ -317,8 +318,13 @@ test("@completion FORM-MOBILE-BOUNDARIES every enabled mobile form submits and k
         await prepareValidCompletionForm(form);
         await completionSubmitButton(form).click();
         await expectCompletionSuccess(page);
-        const success = page.getByText(/confirmation email is on its way/i).first();
-        await expectInsideViewport(page, success, `${width}px ${formCase.name} success`);
+        const focusedSuccessMessage = page.locator(":focus");
+        await expect(focusedSuccessMessage).toBeVisible();
+        await expectInsideViewport(
+          page,
+          focusedSuccessMessage,
+          `${width}px ${formCase.name} success message`,
+        );
         expect(requests).toBe(1);
       });
     }

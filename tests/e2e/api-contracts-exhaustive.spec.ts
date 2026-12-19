@@ -4,7 +4,6 @@ const endpoints = [
   "/api/contact",
   "/api/floating-contact",
   "/api/organization-inquiry",
-  "/api/growth-clinic",
 ];
 
 for (const endpoint of endpoints) {

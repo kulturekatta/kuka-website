@@ -16,7 +16,7 @@ type LegalPageLayoutProps = {
   iconLabel: string;
   title: string;
   description: string;
-  lastUpdated: string;
+  lastUpdated?: string;
   currentPath: string;
   sections: LegalSection[];
   categoryLabel?: string;
@@ -113,11 +113,11 @@ export default function LegalPageLayout({
             {description}
           </p>
 
-          <div className="mt-8 flex justify-center">
-            <span className="kk-chip">
-              Last updated: {lastUpdated}
-            </span>
-          </div>
+          {lastUpdated && (
+            <div className="mt-8 flex justify-center">
+              <span className="kk-chip">Last updated: {lastUpdated}</span>
+            </div>
+          )}
         </div>
       </section>
 

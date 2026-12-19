@@ -98,16 +98,12 @@ test("@completion NAV-004 NAV-013 NAV-014 NAV-015 footer contracts are exact on 
 }) => {
   const internalLinks: Array<[string, string]> = [
     ["All Experiences", "/experiences"],
-    ["Explore by Mood", "/moods"],
+    ["Moods & Moments", "/moods-and-moments"],
     ["For Organizations", "/for-organizations"],
     ["Private Experiences", "/private-experiences"],
     ["Home", "/"],
     ["About Us", "/about"],
     ["Connect", "/contact"],
-    ["About Katta Studio", "/katta-studio"],
-    ["Digital Presence", "/katta-studio#websites-and-digital-presence"],
-    ["Design & Branding", "/katta-studio#brand-and-design"],
-    ["Growth Strategy", "/katta-studio#growth-clinic-and-strategic-support"],
     ["Privacy Policy", "/privacy-policy"],
     ["Terms of Use", "/terms-of-use"],
     ["Cookie Policy", "/cookie-policy"],
@@ -132,7 +128,6 @@ test("@completion NAV-004 NAV-013 NAV-014 NAV-015 footer contracts are exact on 
       for (const heading of [
         "Experiences",
         "KultureKatta",
-        "Katta Studio",
         "Connect",
         "Legal",
       ]) {
@@ -294,14 +289,14 @@ test("@completion DESKTOP-HEADER-FOOTER columns, hover states and keyboard focus
   await expect(page.getByRole("search").first()).toBeVisible();
 
   const footerHeadings = page.locator("footer h2:visible");
-  await expect(footerHeadings).toHaveCount(5);
+  await expect(footerHeadings).toHaveCount(4);
   const headingPositions = await footerHeadings.evaluateAll((headings) =>
     headings.map((heading) => {
       const rect = heading.getBoundingClientRect();
       return { left: Math.round(rect.left), top: Math.round(rect.top) };
     }),
   );
-  expect(new Set(headingPositions.map((heading) => heading.left)).size).toBe(5);
+  expect(new Set(headingPositions.map((heading) => heading.left)).size).toBe(4);
   expect(Math.max(...headingPositions.map((heading) => heading.top)) - Math.min(...headingPositions.map((heading) => heading.top))).toBeLessThanOrEqual(2);
 
   const about = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "About", exact: true });

@@ -6,7 +6,6 @@
     "INSTALL_ICON_SYSTEM.txt",
     "app/components/ExperienceCategoryPage.tsx",
     "app/components/IconLead.tsx",
-    "app/components/KattaStudioWorkWithUs.tsx",
     "app/components/LegalPageLayout.tsx",
     "app/components/SemanticIcon.tsx",
     "app/components/SequenceMarker.tsx",
@@ -27,5 +26,5 @@
     "scripts/icon-audit.cjs",
     "tests/e2e/icon-system-completion.spec.ts"
   ],
-  "file_count": 25
+  "file_count": 24
 }

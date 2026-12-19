@@ -27,7 +27,6 @@ const routes = [
   "/",
   "/experiences",
   "/for-organizations",
-  "/katta-studio",
   "/contact",
 ];
 const runsPerRoute = 3;

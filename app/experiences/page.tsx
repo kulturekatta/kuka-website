@@ -1,3 +1,8 @@
-// The full experiences discovery page is the canonical /experiences destination.
-// Keep the interactive discovery implementation in one place.
-export { default } from "./discover/ExperienceDiscovery";
+import { connection } from "next/server";
+import { getUpcomingExperiences } from "../data/scheduledExperiences";
+import ExperienceDiscovery from "./discover/ExperienceDiscovery";
+
+export default async function ExperiencesPage() {
+  await connection();
+  return <ExperienceDiscovery upcoming={getUpcomingExperiences()} />;
+}

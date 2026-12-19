@@ -1,8 +1,6 @@
 .utilityBar {
-  display: none;
-  position: relative;
-  z-index: 20;
   width: 100%;
+  height: var(--utility-height);
   border-bottom: 1px solid var(--kk-border);
   background: var(--kk-background);
   color: var(--kk-text);
@@ -11,17 +9,19 @@
 .utilityInner {
   display: flex;
   width: min(100%, 72rem);
+  height: 100%;
   margin-inline: auto;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 0.75rem;
-  padding: 0.75rem 1.25rem;
 }
 
 .contactDetails {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1.25rem;
+  gap: 0.25rem;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -31,8 +31,12 @@
 
 .contactDetails a {
   display: inline-flex;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0.5rem;
   white-space: nowrap;
   color: inherit;
   text-decoration: none;
@@ -49,8 +53,34 @@
   outline-offset: 3px;
 }
 
-.searchForm {
+.contactDetails svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
+.contactText {
+  display: none;
+}
+
+.searchForm,
+.mobileSearchForm {
+  position: relative;
+}
+
+.searchFieldLabel {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: 50%;
   display: flex;
+  align-items: center;
+  color: #55504b;
+  cursor: text;
+  transform: translateY(-50%);
+}
+
+.searchForm {
+  display: none;
   width: 100%;
   align-items: center;
   overflow: hidden;
@@ -66,6 +96,7 @@
   min-height: 2.75rem;
   border: 0;
   background: transparent;
+  padding-inline-start: 1.5rem;
   color: var(--kk-text);
   font-size: 0.875rem;
   outline: none;
@@ -106,8 +137,11 @@
 }
 
 .header {
+  --utility-height: calc(2.75rem + 1px);
+  --main-header-height: calc(5.5rem + 1px);
   position: sticky;
-  top: 0;
+  /* The utility strip scrolls away before the main navigation row sticks. */
+  top: calc(0px - var(--utility-height));
   z-index: 20000;
   isolation: isolate;
   width: 100%;
@@ -138,6 +172,11 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
+.mobileSearchForm .searchFieldLabel {
+  inset-inline-start: 0.75rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
 .mobileSearchForm input {
   width: 100%;
   min-width: 0;
@@ -145,7 +184,7 @@
   border: 0;
   border-radius: inherit;
   background: transparent;
-  padding: 0 0.85rem;
+  padding-inline: 2.125rem 0.85rem;
   color: #ffffff;
   font-size: 0.875rem;
   outline: none;
@@ -258,14 +297,12 @@
 }
 
 .mobileMenu {
-  position: fixed;
-  top: 5.5rem;
+  position: absolute;
+  top: 100%;
   right: 0;
   left: 0;
   z-index: 20001;
-  width: 100vw;
-  max-width: 100vw;
-  max-height: calc(100dvh - 5.5rem);
+  max-height: calc(100dvh - var(--utility-height) - var(--main-header-height));
   overflow-x: hidden;
   overflow-y: auto;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
@@ -363,14 +400,8 @@
 ========================================================= */
 
 @media (min-width: 48rem) {
-  .utilityInner {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .searchForm {
-    max-width: 28rem;
+  .header {
+    --main-header-height: calc(6.5rem + 1px);
   }
 
   .logo {
@@ -395,11 +426,28 @@
 @media (min-width: 64rem) 
 
 {
-  .utilityBar {
+  .header {
+    --utility-height: calc(4.375rem + 1px);
+  }
+
+  .utilityInner {
+    justify-content: space-between;
+    padding-inline: 1.25rem;
+  }
+
+  .contactText {
     display: block;
   }
-  
-  
+
+  .contactDetails a:has(.contactText) {
+    padding-inline: 0.5rem;
+  }
+
+  .searchForm {
+    display: flex;
+    max-width: 28rem;
+  }
+
   .headerInner {
     display: flex;
     justify-content: space-between;

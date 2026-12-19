@@ -29,7 +29,6 @@ type FloatingContactBody = {
 const interestLabels: Record<string, string> = {
   organization: "Organization experience enquiry",
   private: "Private experience enquiry",
-  studio: "Work with Katta Studio enquiry",
   partner: "Partnership or volunteering enquiry",
   host: "Host a Katta enquiry",
   career: "Work with KultureKatta enquiry",
@@ -100,7 +99,6 @@ export async function POST(request: Request) {
     const routingByInterest: Record<string, string> = {
       organization: "organizations@kulturekatta.com",
       private: "tailored@kulturekatta.com",
-      studio: "studio@kulturekatta.com",
       partner: "partners@kulturekatta.com",
       volunteer: "partners@kulturekatta.com",
       host: "partners@kulturekatta.com",

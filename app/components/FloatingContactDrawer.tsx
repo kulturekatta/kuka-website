@@ -525,7 +525,6 @@ export default function FloatingContactDrawer() {
 
                                           <option value="organization">Plan an experience for my organization</option>
                       <option value="private">Plan a private experience</option>
-                      <option value="studio">Work with Katta Studio</option>
                       <option value="partner">Partner with KultureKatta</option>
                       <option value="host">Host a Katta</option>
                       <option value="attend">Attend an experience</option>

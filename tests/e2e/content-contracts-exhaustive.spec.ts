@@ -31,7 +31,6 @@ test("@exhaustive CONTENT-02 footer exposes every required section and destinati
 
   const requiredHeadings = [
     "Experiences",
-    "Katta Studio",
     "Connect",
     "Legal",
   ];
@@ -41,16 +40,12 @@ test("@exhaustive CONTENT-02 footer exposes every required section and destinati
 
   const requiredLinks: Array<[string, string]> = [
     ["All Experiences", "/experiences"],
-    ["Explore by Mood", "/moods"],
+    ["Moods & Moments", "/moods-and-moments"],
     ["For Organizations", "/for-organizations"],
     ["Private Experiences", "/private-experiences"],
     ["Home", "/"],
     ["About Us", "/about"],
     ["Connect", "/contact"],
-    ["About Katta Studio", "/katta-studio"],
-    ["Digital Presence", "/katta-studio#websites-and-digital-presence"],
-    ["Design & Branding", "/katta-studio#brand-and-design"],
-    ["Growth Strategy", "/katta-studio#growth-clinic-and-strategic-support"],
     ["Privacy Policy", "/privacy-policy"],
     ["Terms of Use", "/terms-of-use"],
     ["Cookie Policy", "/cookie-policy"],
@@ -83,13 +78,13 @@ test("@exhaustive CONTENT-02A desktop footer copy never overlaps or wraps incorr
         "Culture-led experiences, thoughtfully designed for organizations, teams, private groups, celebrations, and curious people.",
         { exact: true },
       );
-      const tagline = footer.getByText("Come. Hang. Play. Learn.", { exact: true });
+      const tagline = footer.getByText("Culture is what we do.", { exact: true });
       const brandIdentity = footer.getByRole("link", {
-        name: "Design & Branding",
+        name: "Partner With KuKa",
         exact: true,
       });
       const socialMedia = footer.getByRole("link", {
-        name: "Growth Strategy",
+        name: "For Organizations",
         exact: true,
       });
 
@@ -143,7 +138,7 @@ test("@exhaustive CONTENT-02A desktop footer copy never overlaps or wraps incorr
 test("@exhaustive CONTENT-02B mobile footer uses a compact two-column layout", async ({
   page,
 }) => {
-  for (const width of [320, 390]) {
+  for (const width of [320, 360, 390, 430]) {
     await test.step(`${width}px viewport`, async () => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/");
@@ -159,21 +154,20 @@ test("@exhaustive CONTENT-02B mobile footer uses a compact two-column layout", a
 
       const experiencesBox = await sectionBox("Experiences");
       const kultureKattaBox = await sectionBox("KultureKatta");
-      const studioBox = await sectionBox("Katta Studio");
       const connectBox = await sectionBox("Connect");
       const legalBox = await sectionBox("Legal");
 
       expect(experiencesBox).not.toBeNull();
       expect(kultureKattaBox).not.toBeNull();
-      expect(studioBox).not.toBeNull();
       expect(connectBox).not.toBeNull();
       expect(legalBox).not.toBeNull();
 
       expect(Math.abs(experiencesBox!.y - kultureKattaBox!.y)).toBeLessThanOrEqual(1);
       expect(kultureKattaBox!.x).toBeLessThan(experiencesBox!.x);
-      expect(Math.abs(studioBox!.y - connectBox!.y)).toBeLessThanOrEqual(1);
-      expect(studioBox!.x).toBeLessThan(connectBox!.x);
-      expect(legalBox!.width).toBeGreaterThan(experiencesBox!.width * 1.8);
+      expect(connectBox!.y).toBeGreaterThan(experiencesBox!.y);
+      expect(Math.abs(connectBox!.y - legalBox!.y)).toBeLessThanOrEqual(1);
+      expect(connectBox!.x).toBe(kultureKattaBox!.x);
+      expect(legalBox!.x).toBe(experiencesBox!.x);
 
       await expect(footer.locator('a[href="/privacy-policy"]:visible')).toHaveCount(1);
       await expect(
@@ -192,6 +186,39 @@ test("@exhaustive CONTENT-02B mobile footer uses a compact two-column layout", a
         expect(footerBox!.height).toBeLessThan(1400);
       }
     });
+  }
+});
+
+test("private experience CTA label keeps all words intact on mobile", async ({ page }) => {
+  await page.goto("/private-experiences");
+  const label = page.getByRole("link", { name: "Plan a private experience", exact: true }).first();
+  await expect(label).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const wordLayouts = await label.evaluate((element) => {
+      const text = element.firstChild!;
+      const range = document.createRange();
+      const labelBox = element.getBoundingClientRect();
+
+      return Array.from(text.textContent!.matchAll(/\S+/g), (word) => {
+        range.setStart(text, word.index);
+        range.setEnd(text, word.index + word[0].length);
+        const rects = Array.from(range.getClientRects());
+        return {
+          word: word[0],
+          lines: rects.length,
+          fits: rects.every((rect) => rect.left >= labelBox.left - 1 && rect.right <= labelBox.right + 1),
+        };
+      });
+    });
+    expect(wordLayouts, `${width}px viewport`).toEqual([
+      { word: "Plan", lines: 1, fits: true },
+      { word: "a", lines: 1, fits: true },
+      { word: "private", lines: 1, fits: true },
+      { word: "experience", lines: 1, fits: true },
+    ]);
   }
 });
 
@@ -220,13 +247,13 @@ test("@exhaustive CONTENT-03 external links use approved URLs and safe new-tab a
   }
 });
 
-test("@exhaustive CONTENT-04 homepage hero and primary destinations are exact", async ({
+test("@exhaustive CONTENT-04 homepage hero and primary destinations match the refreshed site", async ({
   page,
 }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Culture-led experiences for organizations and private groups.",
+    /Culture-led experiences\.\s*Meaningful time together\./,
   );
   await expect(
     page.getByRole("link", { name: "Plan for an Organization" }),
@@ -236,14 +263,14 @@ test("@exhaustive CONTENT-04 homepage hero and primary destinations are exact", 
   ).toHaveAttribute("href", "/private-experiences");
 });
 
-test("@exhaustive CONTENT-05 every approved 'Pick Your Doorway' card is linked", async ({
+test("@exhaustive CONTENT-05 every approved 'Choose your Katta' card is linked", async ({
   page,
 }) => {
   await page.goto("/");
 
   const section = page
     .locator("section")
-    .filter({ hasText: "Pick Your Doorway" })
+    .filter({ hasText: "Choose your Katta" })
     .first();
 
   await expect(section).toBeVisible();
@@ -317,4 +344,45 @@ test("@exhaustive CONTENT-07 public pages contain no placeholders, localhost URL
       expect(doubledLabels, `${route} contains a duplicated link label`).toEqual([]);
     });
   }
+});
+
+test("@exhaustive CONTENT-08 legal pages publish current ownership, revision and archive status", async ({
+  page,
+}) => {
+  const legalPages = [
+    ["/privacy-policy", "Privacy Policy"],
+    ["/terms-of-use", "Terms of Use"],
+    ["/disclaimer", "Disclaimer"],
+    ["/cookie-policy", "Cookie Policy"],
+  ] as const;
+
+  for (const [route, title] of legalPages) {
+    await test.step(route, async () => {
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      const main = page.locator("main#main-content");
+
+      await expect(main.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(
+        main.getByText("Last updated: December 19, 2026", { exact: true }),
+      ).toBeVisible();
+      await expect(main).toContainText("BuffyFish (OPC) Private Limited");
+      await expect(main.locator('a[href^="mailto:hey@kulturekatta.com"]')).not.toHaveCount(0);
+      await expect(main.getByText("Katta Studio", { exact: true })).toHaveCount(0);
+
+      const related = main
+        .getByRole("heading", { name: "You may also want to read" })
+        .locator("xpath=ancestor::section[1]");
+      await expect(related.locator('a[href^="/"]')).toHaveCount(4);
+    });
+  }
+
+  await page.goto("/experiences/kirigami-paper-cutting-2026-nov/terms", {
+    waitUntil: "domcontentloaded",
+  });
+  const eventTerms = page.locator("main#main-content");
+  await expect(eventTerms.getByText("Archived event terms", { exact: true })).toBeVisible();
+  await expect(
+    eventTerms.getByText("Last updated: November 5, 2026", { exact: true }),
+  ).toBeVisible();
+  await expect(eventTerms.getByText("Katta Studio", { exact: true })).toHaveCount(0);
 });

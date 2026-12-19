@@ -29,11 +29,13 @@ type ContactBody = {
 const interestLabels: Record<string, string> = {
   organization: "Organization experience enquiry",
   private: "Private experience enquiry",
-  studio: "Work with Katta Studio enquiry",
   partner: "Partnership or volunteering enquiry",
   host: "Host a Katta enquiry",
   career: "Work with KultureKatta enquiry",
   attend: "Attend an experience enquiry",
+  general: "General question",
+  booking: "Existing booking or event",
+  feedback: "Feedback",
   media: "Press or media enquiry",
   other: "General enquiry",
   // Continue accepting older saved form drafts.
@@ -71,7 +73,7 @@ export async function POST(request: Request) {
     const interest = cleanText(body.interest, 60);
     const message = cleanText(body.message, 2500);
 
-    const interestLabel = interestLabels[interest];
+    const interestLabel = Object.hasOwn(interestLabels, interest) ? interestLabels[interest] : undefined;
 
     if (!name || !email || !interestLabel || !message) {
       return NextResponse.json(
@@ -100,12 +102,14 @@ export async function POST(request: Request) {
     const routingByInterest: Record<string, string> = {
       organization: "organizations@kulturekatta.com",
       private: "tailored@kulturekatta.com",
-      studio: "studio@kulturekatta.com",
       partner: "partners@kulturekatta.com",
       volunteer: "partners@kulturekatta.com",
       host: "partners@kulturekatta.com",
       career: "careers@kulturekatta.com",
       attend: "hey@kulturekatta.com", // Until experiences@ is established.
+      general: "hey@kulturekatta.com",
+      booking: "hey@kulturekatta.com",
+      feedback: "hey@kulturekatta.com",
       media: "hey@kulturekatta.com",
       other: "hey@kulturekatta.com",
     };
