@@ -88,8 +88,7 @@ test("@exhaustive RESP-390 forms, legal pages, Moods, Moments and verticals fit 
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const routes = [
-    "/moods",
-    "/moments",
+    "/moods-and-moments",
     "/privacy-policy",
     "/cookie-policy",
     "/terms-of-use",

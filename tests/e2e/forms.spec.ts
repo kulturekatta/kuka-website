@@ -6,6 +6,7 @@ type FormCase = {
   route: string;
   formSelector: string;
   endpoint: string;
+  success: RegExp;
 };
 
 const formCases: FormCase[] = [
@@ -14,18 +15,28 @@ const formCases: FormCase[] = [
     route: "/contact",
     formSelector: "#main-content form",
     endpoint: "/api/contact",
+    success: /Thank you for getting in touch\. We’ve received your inquiry\./i,
   },
   {
     name: "organization inquiry form",
     route: "/for-organizations#organization-inquiry",
     formSelector: "#organization-inquiry form",
     endpoint: "/api/organization-inquiry",
+    success: /Your inquiry has been received/i,
   },
   {
-    name: "Growth Clinic form",
-    route: "/katta-studio#growth-clinic-form",
-    formSelector: "#growth-clinic-contact-form",
-    endpoint: "/api/growth-clinic",
+    name: "private experience inquiry form",
+    route: "/private-experiences",
+    formSelector: "#private-enquiry form",
+    endpoint: "/api/private-experiences",
+    success: /Your inquiry has been sent/i,
+  },
+  {
+    name: "collaboration inquiry form",
+    route: "/partner-with-us",
+    formSelector: "#partner-enquiry form",
+    endpoint: "/api/partner-with-us",
+    success: /Thank you for introducing yourself\. We’ve received your inquiry\./i,
   },
 ];
 
@@ -52,39 +63,17 @@ async function submitForm(form: Locator) {
 async function prepareValidForm(form: Locator) {
   await fillRequiredFields(form);
 
-  const isGrowthClinic =
-    (await form.getAttribute("id")) === "growth-clinic-contact-form";
-
   const quickCheck = form
     .locator(
       'input[placeholder*="Enter the answer" i], input[type="number"][required]:visible',
     )
     .first();
 
-  if (isGrowthClinic && (await quickCheck.count()) > 0) {
+  if ((await quickCheck.count()) > 0) {
     await quickCheck.fill("9");
     await expect(quickCheck).toHaveValue("9");
   }
 
-  // Some forms enforce a checkbox group in custom submit logic rather than
-  // with the HTML `required` attribute. Select one option so the test reaches
-  // the mocked endpoint instead of correctly stopping at custom validation.
-  const interestOptions = form.locator('input[name="interests"]:visible');
-  if ((await interestOptions.count()) > 0) {
-    await interestOptions.first().check();
-  }
-
-  // WebKit can briefly restore an earlier controlled-input value while the
-  // generic helper prepares the form. Refill and verify this required field
-  // last so the Growth Clinic submission starts with stable valid data.
-  if (isGrowthClinic) {
-    const brandName = form.locator('input[name="brandName"]:visible').first();
-
-    if ((await brandName.count()) > 0) {
-      await brandName.fill("Automated preview test");
-      await expect(brandName).toHaveValue("Automated preview test");
-    }
-  }
 }
 
 test.beforeEach(async ({ page }) => {
@@ -141,7 +130,7 @@ for (const formCase of formCases) {
     await requestPromise;
 
     await expect(
-      page.getByText(/confirmation email is on its way/i).first(),
+      page.locator("#main-content").getByText(formCase.success).first(),
     ).toBeVisible();
   });
 
@@ -178,7 +167,7 @@ test("main contact form shows a server error without losing the page", async ({
   await fillRequiredFields(form);
   await submitForm(form);
 
-  await expect(form.getByRole("alert")).toContainText("Mock server error");
+  await expect(form.getByRole("alert")).toContainText("Please try again or contact us by email or WhatsApp.");
   await expect(page.locator("main#main-content")).toBeVisible();
 });
 

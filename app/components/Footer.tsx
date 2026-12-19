@@ -1,11 +1,24 @@
 
 import Link from "next/link";
+import type { ComponentType, SVGProps } from "react";
+import { legalPages } from "../data/legalPages";
+import { pastExperiencesPath } from "../data/archiveExperiences";
+import { siteMapPage } from "../data/siteMap";
+import {
+  EmailIcon,
+  InstagramIcon,
+  LinkedInIcon,
+  MessageIcon,
+  WhatsAppIcon,
+} from "./ContactIcons";
 import CookieSettingsButton from "./CookieSettingsButton";
 
 type FooterLink = {
   label: string;
   href?: string;
   external?: boolean;
+  comingSoon?: boolean;
+  icon?: ComponentType<SVGProps<SVGSVGElement>>;
 };
 
 type FooterSection = {
@@ -21,6 +34,7 @@ const footerSections: FooterSection[] = [
     links: [
       { label: "Home", href: "/" },
       { label: "About Us", href: "/about" },
+      { label: "Gallery", href: "/gallery", comingSoon: true },
       { label: "Our Team", href: "/our-team" },
       { label: "Partner With KuKa", href: "/partner-with-us" },
     ],
@@ -29,29 +43,11 @@ const footerSections: FooterSection[] = [
     title: "Experiences",
     links: [
       { label: "Upcoming Experiences", href: "/experiences/upcoming" },
+      { label: "Past Experiences", href: pastExperiencesPath },
       { label: "All Experiences", href: "/experiences" },
-      { label: "Explore by Mood", href: "/moods" },
+      { label: "Moods & Moments", href: "/moods-and-moments" },
       { label: "For Organizations", href: "/for-organizations" },
       { label: "Private Experiences", href: "/private-experiences" },
-    ],
-  },
-  {
-    title: "Katta Studio",
-    links: [
-      { label: "About Katta Studio", href: "/katta-studio" },
-      {
-        label: "Digital Presence",
-        href: "/katta-studio#websites-and-digital-presence",
-      },
-      {
-        label: "Growth Strategy",
-        href: "/katta-studio#growth-clinic-and-strategic-support",
-      },
-      {
-        label: "Design & Branding",
-        href: "/katta-studio#brand-and-design",
-      },
-      { label: "Growth Clinic", href: "/katta-studio/growth-clinic" },
     ],
   },
   {
@@ -61,29 +57,27 @@ const footerSections: FooterSection[] = [
         label: "Instagram",
         href: "https://www.instagram.com/kulturekatta/",
         external: true,
+        icon: InstagramIcon,
       },
       {
         label: "LinkedIn",
         href: "https://www.linkedin.com/company/kulturekatta/",
         external: true,
+        icon: LinkedInIcon,
       },
       {
         label: "WhatsApp",
         href: "https://wa.me/919730244996",
         external: true,
+        icon: WhatsAppIcon,
       },
-      { label: "Email", href: "mailto:hey@kulturekatta.com" },
-      { label: "Connect", href: "/contact" },
+      { label: "Email", href: "mailto:hey@kulturekatta.com", icon: EmailIcon },
+      { label: "Connect", href: "/contact", icon: MessageIcon },
     ],
   },
   {
     title: "Legal",
-    links: [
-      { label: "Privacy Policy", href: "/privacy-policy" },
-      { label: "Terms of Use", href: "/terms-of-use" },
-      { label: "Disclaimer", href: "/disclaimer" },
-      { label: "Cookie Policy", href: "/cookie-policy" },
-    ],
+    links: legalPages.map(({ title, href }) => ({ label: title, href })),
     showCookieSettings: true,
   },
 ];
@@ -98,7 +92,7 @@ export default function Footer() {
             grid w-full grid-cols-2 items-start gap-x-6 gap-y-8
             sm:gap-x-8
             md:grid-cols-3 md:gap-y-10
-            xl:grid-cols-[minmax(220px,1.3fr)_repeat(5,minmax(0,1fr))]
+            xl:grid-cols-[minmax(220px,1.3fr)_repeat(4,minmax(0,1fr))]
             xl:gap-x-5
           "
         >
@@ -119,8 +113,8 @@ export default function Footer() {
                 people.
               </p>
 
-              <p className="mt-5 text-sm font-semibold uppercase tracking-[0.16em] text-white/50">
-                Come. Hang. Play. Learn.
+              <p className="mt-5 text-sm font-semibold text-white/65">
+                Culture is what we do.
               </p>
             </div>
           </div>
@@ -129,14 +123,11 @@ export default function Footer() {
           <nav className="contents" aria-label="Footer navigation">
             {footerSections.map((section) => {
               const isLegalSection = section.title === "Legal";
-              const isMobileFullWidth = section.showCookieSettings;
 
               return (
                 <div
                   key={section.title}
-                  className={`min-w-0 xl:pt-[10px] ${
-                    isMobileFullWidth ? "col-span-2 md:col-span-1" : ""
-                  }`}
+                  className="min-w-0 xl:pt-[10px]"
                 >
                   <h2 className="break-words text-sm font-semibold uppercase leading-5 tracking-[0.16em] text-white">
                     {section.title}
@@ -153,6 +144,7 @@ export default function Footer() {
                   >
                     {section.links.map((link) => {
                       const opensNewTab = link.external || isLegalSection;
+                      const Icon = link.icon;
 
                       return (
                         <li key={`${section.title}-${link.label}`}>
@@ -165,9 +157,19 @@ export default function Footer() {
                                   ? "noopener noreferrer"
                                   : undefined
                               }
-                              className="inline-flex min-h-11 min-w-11 max-w-full items-center break-words text-sm font-normal leading-6 text-white/65 transition-colors duration-200 hover:text-white"
+                              className="inline-flex min-h-11 min-w-11 max-w-full items-center gap-2 break-words text-sm font-normal leading-6 text-white/65 transition-colors duration-200 hover:text-white"
                             >
-                              {link.label}
+                              {Icon && <Icon className="size-5 shrink-0" />}
+                              {link.comingSoon ? (
+                                <span className="min-w-0">
+                                  {link.label}
+                                  <span className="block text-xs leading-4 text-white/60">
+                                    Coming soon
+                                  </span>
+                                </span>
+                              ) : (
+                                link.label
+                              )}
                             </Link>
                           ) : (
                             <span
@@ -196,7 +198,7 @@ export default function Footer() {
         </div>
 
         {/* BOTTOM BAR */}
-        <div className="mt-8 border-t border-white/15 pt-5">
+        <div className="mt-8 flex flex-col gap-2 border-t border-white/15 pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <div className="flex flex-col gap-1">
             <p className="text-sm text-white/60">
               © {new Date().getFullYear()} KultureKatta. All rights reserved.
@@ -206,6 +208,12 @@ export default function Footer() {
               KultureKatta is operated by BuffyFish (OPC) Private Limited.
             </p>
           </div>
+          <Link
+            href={siteMapPage.href}
+            className="inline-flex min-h-11 shrink-0 items-center self-end rounded-sm text-sm text-white/75 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:self-center"
+          >
+            {siteMapPage.title}
+          </Link>
         </div>
       </div>
     </footer>

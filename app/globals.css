@@ -1339,7 +1339,6 @@ main select:focus {
 /* Original For Organizations form uses semantic fieldsets and legends rather than FormSectionIntro. */
 .kk-enquiry-form fieldset > .flex.items-start.gap-4 { flex-direction: row; align-items: flex-start; text-align: left; gap: 1rem; }
 .kk-enquiry-form fieldset > .flex.items-start.gap-4 > div { max-width: 42rem; }
-/* Katta Studio main form includes numbered sections; retain numbering, center visual introduction. */
 .kk-enquiry-form section > .mb-6.flex.items-start.gap-4 { flex-wrap: nowrap; justify-content: flex-start; align-items: flex-start; text-align: left; }
 .kk-enquiry-form section > .mb-6.flex.items-start.gap-4 > div:last-child { flex-basis: auto; min-width: 0; }
 @media (max-width: 480px) {

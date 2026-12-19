@@ -19,6 +19,12 @@ const partnerTypes = new Set([
   "Artisan / Maker / Producer",
   "Travel / Tourism / Local Experience Partner",
   "Other Collaborator",
+  "Artist/maker/facilitator",
+  "Venue",
+  "Institution/community",
+  "Brand/sponsor",
+  "Storyteller/creator",
+  "Other",
 ]);
 
 const interests = [
@@ -31,6 +37,15 @@ const interests = [
   "Reach new audiences or communities",
   "Explore a long-term partnership",
   "Something else",
+  "Facilitate",
+  "Provide a space",
+  "Co-create a program",
+  "Sponsor/fund",
+  "Showcase or sell work",
+  "Content/storytelling",
+  "Reach new audiences",
+  "Long-term partnership",
+  "Other",
 ];
 
 export async function POST(request: Request) {
@@ -47,7 +62,7 @@ export async function POST(request: Request) {
     const phone = cleanText(body.phone, 40);
     const organization = cleanText(body.organization, 120);
     const partnerType = cleanText(body.partnerType, 100);
-    if (body.interests !== undefined && (!Array.isArray(body.interests) || body.interests.length > interests.length || body.interests.some((item: unknown) => typeof item !== "string" || !interests.includes(item)))) {
+    if (body.interests !== undefined && (!Array.isArray(body.interests) || body.interests.length > 9 || body.interests.some((item: unknown) => typeof item !== "string" || !interests.includes(item)))) {
       return NextResponse.json({ success: false, message: "Please select valid collaboration interests." }, { status: 400 });
     }
     const selectedInterests: string[] = Array.isArray(body.interests) ? [...new Set(body.interests as string[])] : [];

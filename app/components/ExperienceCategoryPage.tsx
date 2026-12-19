@@ -44,16 +44,16 @@ export default function ExperienceCategoryPage({
   return (
     <div className="kk-page-root kk-site-bg min-h-screen">
       <section className="kk-section-light pt-16 pb-20 md:pt-20 md:pb-24">
-        <div className="kk-container text-left">
-          <IconLead icon={icon} label={iconLabel} size="page" />
+        <div className="kk-container text-center">
+          <IconLead icon={icon} label={iconLabel} size="page" align="center" />
 
           <p className="kk-page-label text-[var(--kk-accent)]">{eyebrow}</p>
 
-          <h1 className="kk-page-heading max-w-5xl">{title}</h1>
+          <h1 className="kk-page-heading mx-auto max-w-5xl">{title}</h1>
 
-          <p className="kk-page-intro mt-8 max-w-4xl">{intro}</p>
+          <p className="kk-page-intro mx-auto mt-8 max-w-4xl">{intro}</p>
 
-          <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap">
+          <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link href="/contact" className="kk-button-dark">
               {primaryCta}
             </Link>
@@ -67,10 +67,11 @@ export default function ExperienceCategoryPage({
 
       <section className="kk-section-cream pt-12 pb-20 md:pt-16 md:pb-24">
         <div className="kk-container">
-          <div className="max-w-3xl text-left">
+          <div className="mx-auto max-w-3xl text-center">
             <IconLead
               icon="📋"
               label="What this experience can include"
+              align="center"
             />
 
             <p className="kk-section-label mb-5">What it can include</p>
@@ -95,8 +96,8 @@ export default function ExperienceCategoryPage({
 
       <section className="kk-section-light pt-12 pb-20 md:pt-16 md:pb-24">
         <div className="kk-container">
-          <div className="max-w-3xl text-left">
-            <IconLead icon="⚙️" label="How this experience works" />
+          <div className="mx-auto max-w-3xl text-center">
+            <IconLead icon="⚙️" label="How this experience works" align="center" />
 
             <p className="kk-section-label mb-5">How it works</p>
             <h2 className="kk-section-heading">{secondSectionTitle}</h2>
@@ -120,12 +121,12 @@ export default function ExperienceCategoryPage({
 
       <section className="kk-section-cream pt-12 pb-20 md:pt-16 md:pb-24">
         <div className="kk-container">
-          <div className="kk-panel max-w-5xl text-left">
-            <IconLead icon="🌟" label="Plan this experience" />
+          <div className="kk-panel mx-auto max-w-5xl text-center">
+            <IconLead icon="🌟" label="Plan this experience" align="center" />
             <h2 className="kk-section-heading">{closingTitle}</h2>
-            <p className="kk-body mt-6 max-w-3xl">{closingText}</p>
+            <p className="kk-body mx-auto mt-6 max-w-3xl">{closingText}</p>
 
-            <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap">
+            <div className="mt-10 flex flex-wrap justify-center gap-4">
               <Link href="/contact" className="kk-button-dark">
                 {primaryCta}
               </Link>

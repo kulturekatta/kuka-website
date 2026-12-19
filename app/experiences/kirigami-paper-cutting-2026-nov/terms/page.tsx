@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPageLayout, { type LegalSection } from "../../../components/LegalPageLayout";
 import SemanticIcon from "../../../components/SemanticIcon";
+import { kirigamiTermsHref, kirigamiWorkshop } from "../../../data/scheduledExperiences";
 
 export const metadata: Metadata = {
   title: "Kirigami Workshop — Event Terms | KultureKatta",
   description: "Event-specific attendance, cancellation, transfer, privacy and filming terms for the 14 November 2026 Kirigami workshop at QALA in Pune.",
-  alternates: { canonical: "/experiences/kirigami-paper-cutting/terms" },
+  alternates: { canonical: kirigamiTermsHref },
 };
 
 const topics = [
@@ -40,8 +41,8 @@ export default function KirigamiTerms() {
       title="Good plans. Clear terms."
       description="Kirigami Paper Cutting Workshop · Saturday, 14 November 2026 · 10 AM–12 noon · QALA Café & Co-works, Baner, Pune. Ages 12 and above; independent precision cutter use required."
       lastUpdated="November 5, 2026"
-      currentPath="/experiences/kirigami-paper-cutting/terms"
-      backLink={{ href: "/experiences/kirigami-paper-cutting", label: "Back to the workshop" }}
+      currentPath={kirigamiTermsHref}
+      backLink={{ href: kirigamiWorkshop.href, label: "Back to the workshop" }}
       sections={sections}
       closingNote={
         <div className="space-y-4 text-center">

@@ -201,6 +201,7 @@ for (const relative of [
   "kuka-universe/circle/page.tsx",
 ]) {
   const file = path.join(appDir, relative);
+  if (!fs.existsSync(file)) continue;
   const text = fs.readFileSync(file, "utf8");
   const standaloneCrosses = [...text.matchAll(/>\s*×\s*</g)];
 

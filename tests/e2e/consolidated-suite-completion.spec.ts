@@ -74,7 +74,6 @@ test("@completion NAV-MOBILE-ACTIVE every mobile primary route exposes its curre
     "/for-organizations",
     "/private-experiences",
     "/about",
-    "/katta-studio",
     "/experiences/upcoming",
   ];
 
@@ -105,7 +104,7 @@ test("@completion NAV-REDIRECT-ONCE every legacy route redirects directly to its
     const location = response.headers().location;
     expect(location, `${source} has no Location header`).toBeTruthy();
     const resolved = new URL(location || "", baseURL as string);
-    expect(resolved.pathname, `${source} adds an unexpected redirect hop`).toBe(destination);
+    expect(resolved.pathname + resolved.hash, `${source} adds an unexpected redirect hop`).toBe(destination);
 
     const destinationResponse = await request.get(destination, { maxRedirects: 0 });
     expect(
@@ -213,10 +212,10 @@ await Promise.all([
 ]);
 
 await Promise.all([
-  page.waitForURL(/\/katta-studio\/?$/, { timeout: 30_000 }),
+  page.waitForURL(/\/private-experiences\/?$/, { timeout: 30_000 }),
   page
     .getByRole("navigation", { name: "Primary navigation" })
-    .getByRole("link", { name: "Katta Studio", exact: true })
+    .getByRole("link", { name: "Private Experiences", exact: true })
     .click(),
 ]);
 

@@ -7,10 +7,11 @@ const staticRoutes = [
   "/",
   "/experiences",
   "/experiences/upcoming",
-  "/experiences/kirigami-paper-cutting",
-  "/experiences/kirigami-paper-cutting/terms",
-  "/moods",
-  "/moments",
+  "/past-experiences",
+  "/past-experiences/kirigami-paper-cutting-2026-11-14",
+  "/experiences/kirigami-paper-cutting-2026-nov",
+  "/experiences/kirigami-paper-cutting-2026-nov/terms",
+  "/moods-and-moments",
   "/experiences/custom-combination",
   "/experiences/festive",
   "/experiences/wellness",
@@ -18,13 +19,13 @@ const staticRoutes = [
   "/private-experiences",
   "/about",
   "/our-team",
-  "/katta-studio",
-  "/katta-studio/growth-clinic",
   "/partner-with-us",
   "/contact",
   "/privacy-policy",
   "/cookie-policy",
   "/terms-of-use",
+  "/disclaimer",
+  "/site-map",
   "/search?q=culture",
 ];
 
@@ -34,7 +35,7 @@ export const publicRoutes = [
 ];
 
 export const sitemapRoutes = publicRoutes.filter(
-  (route) => !route.startsWith("/search"),
+  (route) => !route.startsWith("/search") && route !== "/experiences/kirigami-paper-cutting-2026-nov",
 );
 
 export const representativeRoutes = [
@@ -43,13 +44,17 @@ export const representativeRoutes = [
   "/experiences/workshops",
   "/for-organizations",
   "/private-experiences",
-  "/moods",
+  "/moods-and-moments",
   "/about",
-  "/katta-studio",
   "/contact",
 ];
 
 export const redirectCases = [
+  ["/experiences/archived", "/past-experiences"],
+  ["/moods", "/moods-and-moments#moods"],
+  ["/moments", "/moods-and-moments#moments"],
+  ["/experiences/kirigami-paper-cutting", "/experiences/kirigami-paper-cutting-2026-nov"],
+  ["/experiences/kirigami-paper-cutting/terms", "/experiences/kirigami-paper-cutting-2026-nov/terms"],
   ["/explore", "/experiences"],
   ["/explore/workshops", "/experiences/workshops"],
   ["/explore-talks", "/experiences/talks"],

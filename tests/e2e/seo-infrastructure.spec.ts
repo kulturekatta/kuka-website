@@ -7,7 +7,6 @@ import {
 
 const retiredRecruitmentRoutes = new Set([
   "/work-with-us",
-  "/katta-studio/work-with-us",
 ]);
 
 test.beforeEach(async ({ page }) => {

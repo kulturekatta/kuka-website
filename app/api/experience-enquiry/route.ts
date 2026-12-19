@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { hasExperienceEnded, kirigamiWorkshop } from "@/app/data/scheduledExperiences";
 import { attributionEmailFields } from "@/app/lib/website-attribution-email";
 import { cleanEmail, cleanText, hasValidConsent, isHoneypotTriggered, isRateLimited, isSubmissionTooFast, isValidEmail, sendWebsiteForm } from "@/app/lib/website-forms";
 
@@ -10,6 +11,13 @@ const TICKET_PRICE = 1750;
 type EnquiryBody = { name?: unknown; email?: unknown; phone?: unknown; quantity?: unknown; eligible?: unknown; consent?: unknown; termsAccepted?: unknown; guardianAcknowledged?: unknown; mediaConsent?: unknown; testimonialConsent?: unknown; firstNameConsent?: unknown; formGuard?: unknown; startedAt?: unknown; eventId?: unknown; sourcePage?: unknown; landingPage?: unknown; referrer?: unknown; firstVisitAt?: unknown; utmSource?: unknown; utmMedium?: unknown; utmCampaign?: unknown; utmContent?: unknown; utmTerm?: unknown; fbclid?: unknown };
 
 export async function POST(request: Request) {
+  if (hasExperienceEnded(kirigamiWorkshop)) {
+    return NextResponse.json(
+      { success: false, message: "This experience has ended. Booking enquiries are closed." },
+      { status: 410 },
+    );
+  }
+
   try {
     const body = (await request.json()) as EnquiryBody;
     if (isHoneypotTriggered(body.formGuard)) return NextResponse.json({ success: true, message: "Enquiry received." });

@@ -60,24 +60,25 @@ export default async function ExperienceCategoryPage({
   return (
     <div className="kk-page-root kk-section-light">
       <section className="kk-section-light px-6 py-24">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-6xl text-center">
           <IconLead
             icon={category.icon}
             label={category.title}
             size="page"
+            align="center"
           />
 
           <p className="kk-page-label">{category.eyebrow}</p>
 
-          <h1 className="kk-page-heading mt-6 max-w-4xl">
+          <h1 className="kk-page-heading mx-auto mt-6 max-w-4xl">
             {category.heroTitle}
           </h1>
 
-          <p className="kk-page-intro mt-8 max-w-3xl">
+          <p className="kk-page-intro mx-auto mt-8 max-w-3xl">
             {category.heroSubtitle}
           </p>
 
-          <div className="mt-10 flex flex-wrap gap-4">
+          <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link href="/experiences" className="kk-button-on-light px-7 py-4">
               View All Experiences
             </Link>
@@ -126,11 +127,11 @@ export default async function ExperienceCategoryPage({
 
       <section className="kk-section-cream px-6 py-20">
         <div className="mx-auto max-w-6xl">
-          <IconLead icon="🧰" label="Possible formats" />
+          <IconLead icon="🧰" label="Possible formats" align="center" />
 
-          <p className="kk-section-label">Possible formats</p>
+          <p className="kk-section-label text-center">Possible formats</p>
 
-          <h2 className="kk-section-heading mt-5 max-w-3xl">
+          <h2 className="kk-section-heading mx-auto mt-5 max-w-3xl text-center">
             Different ways this can come alive as a Katta.
           </h2>
 
@@ -151,11 +152,11 @@ export default async function ExperienceCategoryPage({
 
       <section className="kk-section-light px-6 py-20">
         <div className="mx-auto max-w-6xl">
-          <IconLead icon="🌐" label="Explore more experiences" />
+          <IconLead icon="🌐" label="Explore more experiences" align="center" />
 
-          <p className="kk-section-label">Explore more</p>
+          <p className="kk-section-label text-center">Explore more</p>
 
-          <h2 className="kk-section-heading mt-5">
+          <h2 className="kk-section-heading mt-5 text-center">
             Explore more KultureKatta experiences.
           </h2>
 

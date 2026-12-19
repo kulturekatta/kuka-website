@@ -25,13 +25,6 @@ export const mainCompletionFormCases: CompletionFormCase[] = [
     endpoint: "/api/organization-inquiry",
     phoneField: "phone",
   },
-  {
-    name: "Growth Clinic",
-    route: "/katta-studio#growth-clinic-form",
-    selector: "#growth-clinic-contact-form",
-    endpoint: "/api/growth-clinic",
-    phoneField: "mobile",
-  },
 ];
 
 export const completionFormCases: CompletionFormCase[] = [
@@ -115,10 +108,6 @@ export async function prepareValidCompletionForm(form: Locator) {
     await interests.first().check();
   }
 
-  const brandName = form.locator('input[name="brandName"]:visible').first();
-  if ((await brandName.count()) > 0) {
-    await brandName.fill("Automated completion test");
-  }
 }
 
 export function completionSubmitButton(form: Locator) {

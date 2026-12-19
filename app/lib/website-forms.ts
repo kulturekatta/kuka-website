@@ -354,10 +354,6 @@ function getAcknowledgementCopy(
       subject: "Kirigami workshop enquiry received | KultureKatta",
       heading: "We received your Kirigami workshop enquiry (not yet a confirmed booking).",
     },
-    festive_business: {
-      subject: "Festive Business inquiry received | Katta Studio",
-      heading: "We've received your Festive Business inquiry.",
-    },
     artist_collaborations: {
       subject: "Artist collaboration introduction received | KultureKatta",
       heading: "We've received your artist collaboration introduction.",
@@ -373,14 +369,6 @@ function getAcknowledgementCopy(
     work_with_us: {
       subject: "Work With KuKa application received | KultureKatta",
       heading: "We've received your Work With KuKa application.",
-    },
-    growth_clinic: {
-      subject: "Growth Clinic inquiry received | Katta Studio",
-      heading: "We've received your Growth Clinic inquiry.",
-    },
-    studio_project: {
-      subject: "Katta Studio project inquiry received | Katta Studio",
-      heading: "We've received your Katta Studio project inquiry.",
     },
     organization_form: {
       subject: "Organization experience inquiry received | KultureKatta",
@@ -399,26 +387,6 @@ function getAcknowledgementCopy(
       heading: "We've received your contact inquiry.",
     },
   };
-  if (submission.sourceTag === "work_with_us") {
-    const formId = submission.fields.find(
-      (field) => field.label === "Internal form ID",
-    )?.value;
-
-    if (formId === "katta_studio_careers_application") {
-      return {
-        subject: "Work With Katta Studio application received | Katta Studio",
-        heading: "We've received your Work With Katta Studio application.",
-      };
-    }
-
-    if (formId === "kuka_joint_careers_application") {
-      return {
-        subject: "Work With KuKa & Katta Studio application received | KultureKatta",
-        heading: "We've received your joint KuKa and Katta Studio application.",
-      };
-    }
-  }
-
   return copies[submission.sourceTag] ?? {
     subject: "Website inquiry received | KultureKatta",
     heading: "We've received your inquiry.",

@@ -21,7 +21,7 @@ for (const viewport of viewports) {
     test.use({ viewport: { width: viewport.width, height: viewport.height } });
 
     for (const route of routes) {
-      test(`${route} remains left aligned`, async ({ page }) => {
+      test(`${route} remains center aligned`, async ({ page }) => {
         await page.goto(route, { waitUntil: "domcontentloaded" });
 
         const hero = page.locator("main#main-content section").first();
@@ -35,11 +35,17 @@ for (const viewport of viewports) {
           heroHeading,
           heroIntro,
           heroEyebrow,
-          firstCard.locator("h3"),
-          firstCard.locator("p"),
           closingPanel.locator("h2"),
           closingPanel.locator("p").first(),
         ]) {
+          await expect(element).toBeVisible();
+          const textAlign = await element.evaluate(
+            (node) => window.getComputedStyle(node).textAlign,
+          );
+          expect(textAlign).toBe("center");
+        }
+
+        for (const element of [firstCard.locator("h3"), firstCard.locator("p")]) {
           await expect(element).toBeVisible();
           const textAlign = await element.evaluate(
             (node) => window.getComputedStyle(node).textAlign,
@@ -57,8 +63,12 @@ for (const viewport of viewports) {
         expect(headingBox).not.toBeNull();
         expect(introBox).not.toBeNull();
 
-        expect(Math.abs((eyebrowBox?.x ?? 0) - (headingBox?.x ?? 0))).toBeLessThanOrEqual(2);
-        expect(Math.abs((headingBox?.x ?? 0) - (introBox?.x ?? 0))).toBeLessThanOrEqual(2);
+        const eyebrowCenter = eyebrowBox!.x + eyebrowBox!.width / 2;
+        const headingCenter = headingBox!.x + headingBox!.width / 2;
+        const introCenter = introBox!.x + introBox!.width / 2;
+
+        expect(Math.abs(eyebrowCenter - headingCenter)).toBeLessThanOrEqual(2);
+        expect(Math.abs(headingCenter - introCenter)).toBeLessThanOrEqual(2);
       });
     }
   });

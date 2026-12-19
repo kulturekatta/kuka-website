@@ -17,7 +17,7 @@ type DraftControl = {
   checked?: boolean;
 };
 
-type FormDraft = {
+export type FormDraft = {
   controls: DraftControl[];
 };
 
@@ -101,6 +101,7 @@ function applyDraft(form: HTMLFormElement, draft: FormDraft) {
 export function useFormDraft(
   storageKey: string,
   restoreWhen = true,
+  migrateDraft?: (draft: FormDraft) => FormDraft,
 ) {
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -141,11 +142,12 @@ export function useFormDraft(
         throw new Error("Invalid form draft");
       }
 
-      applyDraft(form, { controls: draft.controls });
+      const savedDraft = { controls: draft.controls };
+      applyDraft(form, migrateDraft ? migrateDraft(savedDraft) : savedDraft);
     } catch {
       window.sessionStorage.removeItem(storageKey);
     }
-  }, [storageKey]);
+  }, [storageKey, migrateDraft]);
 
   const clearDraft = useCallback(() => {
     try {

@@ -26,12 +26,6 @@ const formCases: FormCase[] = [
     selector: "#organization-inquiry form",
     endpoint: "/api/organization-inquiry",
   },
-  {
-    name: "Growth Clinic",
-    route: "/katta-studio#growth-clinic-form",
-    selector: "#growth-clinic-contact-form",
-    endpoint: "/api/growth-clinic",
-  },
 ];
 
 const sequentialFormCases: SequentialFormCase[] = [
@@ -71,11 +65,6 @@ async function prepareValidForm(form: Locator) {
     await interestOptions.first().check();
   }
 
-  const brandName = form.locator('input[name="brandName"]:visible').first();
-  if ((await brandName.count()) > 0) {
-    await brandName.fill("Automated exhaustive test");
-    await expect(brandName).toHaveValue("Automated exhaustive test");
-  }
 }
 
 function submitButton(form: Locator) {

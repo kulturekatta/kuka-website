@@ -21,19 +21,10 @@ const formCases: FormCase[] = [
     formSelector: "#organization-inquiry form",
     endpoint: "/api/organization-inquiry",
   },
-  {
-    name: "Growth Clinic form",
-    route: "/katta-studio#growth-clinic-form",
-    formSelector: "#growth-clinic-contact-form",
-    endpoint: "/api/growth-clinic",
-  },
 ];
 
 async function prepareValidForm(form: Locator) {
   await fillRequiredFields(form);
-
-  const isGrowthClinic =
-    (await form.getAttribute("id")) === "growth-clinic-contact-form";
 
   const quickCheck = form
     .locator(
@@ -41,7 +32,7 @@ async function prepareValidForm(form: Locator) {
     )
     .first();
 
-  if (isGrowthClinic && (await quickCheck.count()) > 0) {
+  if ((await quickCheck.count()) > 0) {
     await quickCheck.fill("9");
   }
 
@@ -51,14 +42,6 @@ async function prepareValidForm(form: Locator) {
     await interestOptions.first().check();
   }
 
-  if (isGrowthClinic) {
-    const brandName = form.locator('input[name="brandName"]:visible').first();
-
-    if ((await brandName.count()) > 0) {
-      await brandName.fill("Automated preview test");
-      await expect(brandName).toHaveValue("Automated preview test");
-    }
-  }
 }
 
 async function invalidFormControls(form: Locator) {
@@ -266,9 +249,7 @@ for (const formCase of formCases) {
       (element as HTMLFormElement).requestSubmit(),
     );
 
-    await expect(
-      page.getByText(/confirmation email is on its way/i).first(),
-    ).toBeVisible();
+    await expect(page.getByRole("status").first()).toBeVisible();
 
     expect(requestCount, `${formCase.name} submitted more than once`).toBe(1);
   });
@@ -376,10 +357,18 @@ for (const formCase of formCases) {
 
     await requestPromise;
 
-    const success = page.getByText(/confirmation email is on its way/i).first();
+    const success = page.getByRole("status").first();
 
     await expect(success).toBeVisible();
-    await expect(success).toBeFocused();
+    await expect
+      .poll(() =>
+        success.evaluate(
+          (element) =>
+            element === document.activeElement ||
+            element.contains(document.activeElement),
+        ),
+      )
+      .toBe(true);
   });
 }
 

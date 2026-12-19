@@ -5,7 +5,6 @@ const routes = [
   { name: "home", route: "/" },
   { name: "experiences", route: "/experiences" },
   { name: "organizations", route: "/for-organizations" },
-  { name: "katta-studio", route: "/katta-studio" },
   { name: "contact", route: "/contact" },
 ];
 

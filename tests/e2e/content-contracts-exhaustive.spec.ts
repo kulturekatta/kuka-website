@@ -31,7 +31,6 @@ test("@exhaustive CONTENT-02 footer exposes every required section and destinati
 
   const requiredHeadings = [
     "Experiences",
-    "Katta Studio",
     "Connect",
     "Legal",
   ];
@@ -41,16 +40,12 @@ test("@exhaustive CONTENT-02 footer exposes every required section and destinati
 
   const requiredLinks: Array<[string, string]> = [
     ["All Experiences", "/experiences"],
-    ["Explore by Mood", "/moods"],
+    ["Moods & Moments", "/moods-and-moments"],
     ["For Organizations", "/for-organizations"],
     ["Private Experiences", "/private-experiences"],
     ["Home", "/"],
     ["About Us", "/about"],
     ["Connect", "/contact"],
-    ["About Katta Studio", "/katta-studio"],
-    ["Digital Presence", "/katta-studio#websites-and-digital-presence"],
-    ["Design & Branding", "/katta-studio#brand-and-design"],
-    ["Growth Strategy", "/katta-studio#growth-clinic-and-strategic-support"],
     ["Privacy Policy", "/privacy-policy"],
     ["Terms of Use", "/terms-of-use"],
     ["Cookie Policy", "/cookie-policy"],
@@ -83,13 +78,13 @@ test("@exhaustive CONTENT-02A desktop footer copy never overlaps or wraps incorr
         "Culture-led experiences, thoughtfully designed for organizations, teams, private groups, celebrations, and curious people.",
         { exact: true },
       );
-      const tagline = footer.getByText("Come. Hang. Play. Learn.", { exact: true });
+      const tagline = footer.getByText("Culture is what we do.", { exact: true });
       const brandIdentity = footer.getByRole("link", {
-        name: "Design & Branding",
+        name: "Partner With KuKa",
         exact: true,
       });
       const socialMedia = footer.getByRole("link", {
-        name: "Growth Strategy",
+        name: "For Organizations",
         exact: true,
       });
 
@@ -143,7 +138,7 @@ test("@exhaustive CONTENT-02A desktop footer copy never overlaps or wraps incorr
 test("@exhaustive CONTENT-02B mobile footer uses a compact two-column layout", async ({
   page,
 }) => {
-  for (const width of [320, 390]) {
+  for (const width of [320, 360, 390, 430]) {
     await test.step(`${width}px viewport`, async () => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/");
@@ -159,21 +154,20 @@ test("@exhaustive CONTENT-02B mobile footer uses a compact two-column layout", a
 
       const experiencesBox = await sectionBox("Experiences");
       const kultureKattaBox = await sectionBox("KultureKatta");
-      const studioBox = await sectionBox("Katta Studio");
       const connectBox = await sectionBox("Connect");
       const legalBox = await sectionBox("Legal");
 
       expect(experiencesBox).not.toBeNull();
       expect(kultureKattaBox).not.toBeNull();
-      expect(studioBox).not.toBeNull();
       expect(connectBox).not.toBeNull();
       expect(legalBox).not.toBeNull();
 
       expect(Math.abs(experiencesBox!.y - kultureKattaBox!.y)).toBeLessThanOrEqual(1);
       expect(kultureKattaBox!.x).toBeLessThan(experiencesBox!.x);
-      expect(Math.abs(studioBox!.y - connectBox!.y)).toBeLessThanOrEqual(1);
-      expect(studioBox!.x).toBeLessThan(connectBox!.x);
-      expect(legalBox!.width).toBeGreaterThan(experiencesBox!.width * 1.8);
+      expect(connectBox!.y).toBeGreaterThan(experiencesBox!.y);
+      expect(Math.abs(connectBox!.y - legalBox!.y)).toBeLessThanOrEqual(1);
+      expect(connectBox!.x).toBe(kultureKattaBox!.x);
+      expect(legalBox!.x).toBe(experiencesBox!.x);
 
       await expect(footer.locator('a[href="/privacy-policy"]:visible')).toHaveCount(1);
       await expect(
@@ -192,6 +186,39 @@ test("@exhaustive CONTENT-02B mobile footer uses a compact two-column layout", a
         expect(footerBox!.height).toBeLessThan(1400);
       }
     });
+  }
+});
+
+test("private experience CTA label keeps all words intact on mobile", async ({ page }) => {
+  await page.goto("/private-experiences");
+  const label = page.getByRole("link", { name: "Plan a private experience", exact: true }).first();
+  await expect(label).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const wordLayouts = await label.evaluate((element) => {
+      const text = element.firstChild!;
+      const range = document.createRange();
+      const labelBox = element.getBoundingClientRect();
+
+      return Array.from(text.textContent!.matchAll(/\S+/g), (word) => {
+        range.setStart(text, word.index);
+        range.setEnd(text, word.index + word[0].length);
+        const rects = Array.from(range.getClientRects());
+        return {
+          word: word[0],
+          lines: rects.length,
+          fits: rects.every((rect) => rect.left >= labelBox.left - 1 && rect.right <= labelBox.right + 1),
+        };
+      });
+    });
+    expect(wordLayouts, `${width}px viewport`).toEqual([
+      { word: "Plan", lines: 1, fits: true },
+      { word: "a", lines: 1, fits: true },
+      { word: "private", lines: 1, fits: true },
+      { word: "experience", lines: 1, fits: true },
+    ]);
   }
 });
 
