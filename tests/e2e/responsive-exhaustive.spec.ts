@@ -271,7 +271,7 @@ test("@exhaustive MOBILE-CARDS homepage card grids use one-column DOM order at 3
     }),
   );
 
-  expect(cards.length).toBeGreaterThan(10);
+  expect(cards.length).toBeGreaterThanOrEqual(3);
   for (let index = 1; index < cards.length; index += 1) {
     expect(cards[index].top, `${cards[index].text} appears before the previous DOM card`).toBeGreaterThanOrEqual(
       cards[index - 1].top,

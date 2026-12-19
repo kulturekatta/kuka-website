@@ -201,7 +201,5 @@ test("floating contact form validates and submits safely with a mocked API", asy
   await submitForm(form);
   await requestPromise;
 
-  await expect(
-    dialog.getByText(/confirmation email is on its way/i),
-  ).toBeVisible();
+  await expect(dialog.getByRole("status")).toBeVisible();
 });

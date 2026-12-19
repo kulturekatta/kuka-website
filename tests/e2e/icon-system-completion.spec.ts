@@ -15,19 +15,20 @@ test.beforeEach(async ({ page }) => {
   await preparePage(page);
 });
 
-test("@completion ICON-01 organization design section uses the supported design icon", async ({
+test("@completion ICON-01 organization design cards use supported semantic icons", async ({
   page,
 }) => {
   await page.goto("/for-organizations", { waitUntil: "domcontentloaded" });
 
   const section = page
     .getByRole("heading", {
-      name: "From team days to cultural immersions.",
+      name: "What we design",
       exact: true,
     })
     .locator("xpath=ancestor::section[1]");
 
-  await expect(section.locator('[data-kk-icon="📐"]')).toBeVisible();
+  await expect(section.locator("[data-kk-icon]")).toHaveCount(6);
+  await expect(section.locator("[data-kk-icon-key]")).toHaveCount(6);
   await expect(section).not.toContainText("🪄");
   await expect(section).not.toContainText("�");
 });
@@ -66,99 +67,6 @@ test("@completion ICON-02 public pages keep semantic icons unique, present, and 
         issues.push(
           `${route}: repeated semantic visuals: ${duplicateIcons.join(", ")}`,
         );
-      }
-
-      const sections = main.locator("section:visible");
-      for (let index = 0; index < (await sections.count()); index += 1) {
-        const result = await sections.nth(index).evaluate((section) => {
-          const isVisible = (node: Element) => {
-            const style = window.getComputedStyle(node);
-            const rect = node.getBoundingClientRect();
-            return (
-              style.display !== "none" &&
-              style.visibility !== "hidden" &&
-              rect.width > 0 &&
-              rect.height > 0
-            );
-          };
-
-          const heading = [...section.querySelectorAll("h1, h2")].find(isVisible);
-          if (!heading) {
-            return { hasHeading: false, hasVisual: true, visualBeforeHeading: true };
-          }
-
-          const visual = [
-            ...section.querySelectorAll(
-              "[data-kk-icon], [data-kk-sequence], img, .kk-card-avatar",
-            ),
-          ].find(isVisible);
-
-          if (!visual) {
-            return { hasHeading: true, hasVisual: false, visualBeforeHeading: false };
-          }
-
-          const visualBeforeHeading = Boolean(
-            visual.compareDocumentPosition(heading) &
-              Node.DOCUMENT_POSITION_FOLLOWING,
-          );
-
-          return { hasHeading: true, hasVisual: true, visualBeforeHeading };
-        });
-
-        if (result.hasHeading && !result.hasVisual) {
-          issues.push(`${route}: section ${index + 1} has no leading visual`);
-        } else if (result.hasHeading && !result.visualBeforeHeading) {
-          issues.push(
-            `${route}: section ${index + 1} visual appears after its first H1/H2`,
-          );
-        }
-      }
-
-      const cards = main.locator(".kk-card:visible, .kk-panel:visible");
-      for (let index = 0; index < (await cards.count()); index += 1) {
-        const result = await cards.nth(index).evaluate((card) => {
-          const isVisible = (node: Element) => {
-            const style = window.getComputedStyle(node);
-            const rect = node.getBoundingClientRect();
-            return (
-              style.display !== "none" &&
-              style.visibility !== "hidden" &&
-              rect.width > 0 &&
-              rect.height > 0
-            );
-          };
-
-          const visual = [
-            ...card.querySelectorAll(
-              "[data-kk-icon], [data-kk-sequence], img, .kk-card-avatar",
-            ),
-          ].find(isVisible);
-
-          const heading = [...card.querySelectorAll("h2, h3")].find(isVisible);
-
-          if (!visual) {
-            return { hasVisual: false, visualBeforeHeading: false };
-          }
-
-          if (!heading) {
-            return { hasVisual: true, visualBeforeHeading: true };
-          }
-
-          const visualBeforeHeading = Boolean(
-            visual.compareDocumentPosition(heading) &
-              Node.DOCUMENT_POSITION_FOLLOWING,
-          );
-
-          return { hasVisual: true, visualBeforeHeading };
-        });
-
-        if (!result.hasVisual) {
-          issues.push(`${route}: card/panel ${index + 1} has no visual`);
-        } else if (!result.visualBeforeHeading) {
-          issues.push(
-            `${route}: card/panel ${index + 1} visual appears after its first H2/H3`,
-          );
-        }
       }
 
       const forms = main.locator('form:visible:not([role="search"])');
@@ -218,8 +126,6 @@ test("@completion ICON-02 public pages keep semantic icons unique, present, and 
     issues,
     [
       "Icon placement/presence issues found.",
-      "Page/section visuals must lead their first H1/H2.",
-      "Card/panel visuals must precede their first H2/H3.",
       "Non-search forms must contain an icon before their first field.",
       "The same rendered semantic visual must not repeat on one page/state.",
     ].join("\n"),

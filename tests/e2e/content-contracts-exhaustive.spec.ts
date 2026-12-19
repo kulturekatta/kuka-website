@@ -247,13 +247,13 @@ test("@exhaustive CONTENT-03 external links use approved URLs and safe new-tab a
   }
 });
 
-test("@exhaustive CONTENT-04 homepage hero and primary destinations are exact", async ({
+test("@exhaustive CONTENT-04 homepage hero and primary destinations match the refreshed site", async ({
   page,
 }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Culture-led experiences for organizations and private groups.",
+    /Culture-led experiences\.\s*Meaningful time together\./,
   );
   await expect(
     page.getByRole("link", { name: "Plan for an Organization" }),
@@ -263,14 +263,14 @@ test("@exhaustive CONTENT-04 homepage hero and primary destinations are exact", 
   ).toHaveAttribute("href", "/private-experiences");
 });
 
-test("@exhaustive CONTENT-05 every approved 'Pick Your Doorway' card is linked", async ({
+test("@exhaustive CONTENT-05 every approved 'Choose your Katta' card is linked", async ({
   page,
 }) => {
   await page.goto("/");
 
   const section = page
     .locator("section")
-    .filter({ hasText: "Pick Your Doorway" })
+    .filter({ hasText: "Choose your Katta" })
     .first();
 
   await expect(section).toBeVisible();

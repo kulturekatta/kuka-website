@@ -142,7 +142,7 @@ for (const formCase of formCases) {
     });
 
     await submitButton(form).click();
-    await expect(page.getByText(/confirmation email is on its way/i).first()).toBeVisible();
+    await expect(page.getByRole("status").first()).toBeVisible();
     expect(capturedPayload?.[fieldName ?? ""]).toBe(specialText);
     await expect(page.locator("script").filter({ hasText: "text only" })).toHaveCount(0);
   });
@@ -254,7 +254,7 @@ test("@exhaustive FORM-FLOAT-LOAD floating contact disables submit and prevents 
   await firstRequest;
   await expect(button).toBeDisabled();
   await form.evaluate((element) => (element as HTMLFormElement).requestSubmit());
-  await expect(page.getByText(/confirmation email is on its way/i).first()).toBeVisible();
+  await expect(page.getByRole("status").first()).toBeVisible();
   expect(requests).toBe(1);
 });
 
@@ -278,7 +278,7 @@ for (const formCase of sequentialFormCases) {
     await prepareValidForm(form);
     await submitButton(form).click();
     await expect.poll(() => payloads.length).toBe(1);
-    await expect(page.getByText(/confirmation email is on its way/i).first()).toBeVisible();
+    await expect(page.getByRole("status").first()).toBeVisible();
 
     await formCase.prepareForAnother?.(page);
     form = page.locator(formCase.selector).first();
@@ -316,7 +316,7 @@ test("@exhaustive FORM-OFFLINE main Contact retains data offline and succeeds af
     });
   });
   await submitButton(form).click();
-  await expect(page.getByText(/confirmation email is on its way/i).first()).toBeVisible();
+  await expect(page.getByRole("status").first()).toBeVisible();
 });
 
 test("@exhaustive FORM-MOBILE visible fields and controls stay inside a 390px viewport", async ({

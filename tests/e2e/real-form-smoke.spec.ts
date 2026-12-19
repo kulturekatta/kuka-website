@@ -22,7 +22,7 @@ test("one real contact submission succeeds on the deployed environment", async (
     .fill("Automated Netlify preview stabilization test. Please ignore this message.");
 
   await form.locator('button[type="submit"]').click();
-  await expect(page.getByText(/confirmation email is on its way/i)).toBeVisible({
+  await expect(page.getByRole("status").first()).toBeVisible({
     timeout: 30_000,
   });
 });

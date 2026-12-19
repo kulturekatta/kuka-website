@@ -228,32 +228,24 @@ test("@gap RESP-HEADER-01 fixed or sticky header does not cover the page heading
   }
 });
 
-test("@gap @completion LAY-012 mobile KuKa for Organizations label keeps its approved two-line treatment", async ({
+test("@gap @completion LAY-012 mobile organization hero stays readable inside the viewport", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/for-organizations", { waitUntil: "domcontentloaded" });
 
-  const label = page.locator("main#main-content .kk-page-label").first();
-  const mobileLines = label.locator("span.sm\\:hidden");
-  await expect(mobileLines).toHaveCount(2);
-  await expect(mobileLines.nth(0)).toBeVisible();
-  await expect(mobileLines.nth(0)).toHaveText("KuKa");
-  await expect(mobileLines.nth(1)).toBeVisible();
-  await expect(mobileLines.nth(1)).toHaveText("for Organizations");
-  await expect(label.locator("span.sm\\:inline")).toBeHidden();
+  const hero = page.locator("main#main-content section").first();
+  const icon = hero.getByRole("img", { name: "For Organizations" });
+  const heading = hero.getByRole("heading", { level: 1 });
 
-  const positions = await mobileLines.evaluateAll((lines) =>
-    lines.map((line) => {
-      const rect = line.getBoundingClientRect();
-      return {
-        top: Math.round(rect.top),
-        fontSize: getComputedStyle(line).fontSize,
-        right: Math.round(rect.right),
-      };
-    }),
+  await expect(icon).toBeVisible();
+  await expect(heading).toBeVisible();
+  await expect(heading).toHaveText(
+    /Bring your people together\.\s*Give them something worth sharing\./,
   );
-  expect(positions[1].top).toBeGreaterThan(positions[0].top);
-  expect(positions[1].fontSize).toBe(positions[0].fontSize);
-  expect(positions.every((position) => position.right <= 391)).toBe(true);
+
+  const box = await heading.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(-1);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(391);
 });

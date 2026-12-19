@@ -200,7 +200,12 @@ test("@exhaustive SEO-META every indexable route has unique metadata and a match
   const missingOrWrongCanonical = records.flatMap((record) => {
     if (!record.canonical) return [`${record.route}: missing canonical`];
     const canonical = new URL(record.canonical, "https://kulturekatta.com");
-    const expectedPath = record.route === "/" ? "/" : record.route.replace(/\/$/, "");
+    const canonicalPathOverrides: Record<string, string> = {
+      "/experiences/kirigami-paper-cutting-2026-nov":
+        "/past-experiences/kirigami-paper-cutting-2026-11-14",
+    };
+    const expectedPath = canonicalPathOverrides[record.route] ??
+      (record.route === "/" ? "/" : record.route.replace(/\/$/, ""));
     const actualPath = canonical.pathname === "/" ? "/" : canonical.pathname.replace(/\/$/, "");
     return canonical.origin === "https://kulturekatta.com" && actualPath === expectedPath
       ? []
@@ -209,7 +214,17 @@ test("@exhaustive SEO-META every indexable route has unique metadata and a match
 
   const duplicates = (field: "title" | "description") => {
     const byValue = new Map<string, string[]>();
-    for (const record of records) {
+    const selfCanonicalRecords = records.filter((record) => {
+      if (!record.canonical) return true;
+      const canonical = new URL(record.canonical, "https://kulturekatta.com");
+      const canonicalPath = canonical.pathname === "/"
+        ? "/"
+        : canonical.pathname.replace(/\/$/, "");
+      const routePath = record.route === "/" ? "/" : record.route.replace(/\/$/, "");
+      return canonicalPath === routePath;
+    });
+
+    for (const record of selfCanonicalRecords) {
       const value = record[field].trim();
       const routesForValue = byValue.get(value) || [];
       routesForValue.push(record.route);

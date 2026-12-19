@@ -115,9 +115,7 @@ export function completionSubmitButton(form: Locator) {
 }
 
 export async function expectCompletionSuccess(page: Page) {
-  await expect(
-    page.getByText(/confirmation email is on its way/i).first(),
-  ).toBeVisible();
+  await expect(page.getByRole("status").first()).toBeVisible();
 }
 
 export function withoutSubmissionTiming(payload: Record<string, unknown>) {

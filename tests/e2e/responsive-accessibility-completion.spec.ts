@@ -218,7 +218,16 @@ test("@completion MOB-012 every mobile page scrolls and exposes unblocked contro
       const sampleIndexes = [...new Set([0, Math.floor(count / 2), count - 1])];
       for (const index of sampleIndexes) {
         const control = controls.nth(index);
-        await control.scrollIntoViewIfNeeded();
+        const isHeaderControl = await control.evaluate((element) =>
+          Boolean(element.closest("header")),
+        );
+        if (isHeaderControl) {
+          // The utility strip intentionally scrolls away while the primary
+          // navigation remains sticky, so expose its controls at page top.
+          await page.evaluate(() => window.scrollTo(0, 0));
+        } else {
+          await control.scrollIntoViewIfNeeded();
+        }
         await expect(control).toBeInViewport();
         const hitTest = await control.evaluate((element) => {
           const rect = element.getBoundingClientRect();

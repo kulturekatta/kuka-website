@@ -316,8 +316,13 @@ test("@completion FORM-MOBILE-BOUNDARIES every enabled mobile form submits and k
         await prepareValidCompletionForm(form);
         await completionSubmitButton(form).click();
         await expectCompletionSuccess(page);
-        const success = page.getByText(/confirmation email is on its way/i).first();
-        await expectInsideViewport(page, success, `${width}px ${formCase.name} success`);
+        const focusedSuccessMessage = page.locator(":focus");
+        await expect(focusedSuccessMessage).toBeVisible();
+        await expectInsideViewport(
+          page,
+          focusedSuccessMessage,
+          `${width}px ${formCase.name} success message`,
+        );
         expect(requests).toBe(1);
       });
     }
