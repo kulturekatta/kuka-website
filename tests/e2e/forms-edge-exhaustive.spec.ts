@@ -1,4 +1,9 @@
 import { expect, test, type Locator } from "@playwright/test";
+import {
+  completionFormCases,
+  openCompletionForm,
+  prepareValidCompletionForm,
+} from "./helpers/completion";
 import { fillRequiredFields, preparePage } from "./helpers/site";
 
 type FormCase = {
@@ -49,6 +54,14 @@ const sequentialFormCases: SequentialFormCase[] = [
     },
   },
 ];
+
+const floatingCompletionFormCase = completionFormCases.find(
+  (formCase) => formCase.floating,
+);
+
+if (!floatingCompletionFormCase) {
+  throw new Error("Floating contact completion case is missing");
+}
 
 async function prepareValidForm(form: Locator) {
   await fillRequiredFields(form);
@@ -203,7 +216,6 @@ await privacyTab.close();
 test("@exhaustive FORM-FLOAT-ERR floating contact retains data and focuses a server error", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
   await page.route("**/api/floating-contact", async (route) => {
     await route.fulfill({
       status: 503,
@@ -211,12 +223,10 @@ test("@exhaustive FORM-FLOAT-ERR floating contact retains data and focuses a ser
       body: JSON.stringify({ success: false, message: "Temporary floating-form failure." }),
     });
   });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Open contact form" }).click();
 
+  const form = await openCompletionForm(page, floatingCompletionFormCase);
+  await prepareValidCompletionForm(form);
   const dialog = page.getByRole("dialog", { name: "Let’s start a conversation." });
-  const form = dialog.locator("form");
-  await prepareValidForm(form);
   const name = form.locator('input[name="name"]');
   await name.fill("Floating retention test");
   await submitButton(form).click();
@@ -230,7 +240,6 @@ test("@exhaustive FORM-FLOAT-ERR floating contact retains data and focuses a ser
 test("@exhaustive FORM-FLOAT-LOAD floating contact disables submit and prevents duplicate requests", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
   let requests = 0;
   await page.route("**/api/floating-contact", async (route) => {
     requests += 1;
@@ -241,10 +250,8 @@ test("@exhaustive FORM-FLOAT-LOAD floating contact disables submit and prevents 
       body: JSON.stringify({ success: true, message: "Mock accepted." }),
     });
   });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Open contact form" }).click();
-  const form = page.getByRole("dialog", { name: "Let’s start a conversation." }).locator("form");
-  await prepareValidForm(form);
+  const form = await openCompletionForm(page, floatingCompletionFormCase);
+  await prepareValidCompletionForm(form);
   const button = submitButton(form);
 
   const firstRequest = page.waitForRequest((request) =>

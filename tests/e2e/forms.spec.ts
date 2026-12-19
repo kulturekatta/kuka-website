@@ -1,4 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  completionFormCases,
+  openCompletionForm,
+  prepareValidCompletionForm,
+} from "./helpers/completion";
 import { fillRequiredFields, preparePage } from "./helpers/site";
 
 type FormCase = {
@@ -39,6 +44,14 @@ const formCases: FormCase[] = [
     success: /Thank you for introducing yourself\. We’ve received your inquiry\./i,
   },
 ];
+
+const floatingCompletionFormCase = completionFormCases.find(
+  (formCase) => formCase.floating,
+);
+
+if (!floatingCompletionFormCase) {
+  throw new Error("Floating contact completion case is missing");
+}
 
 async function mockSuccessfulSubmission(page: Page, endpoint: string) {
   await page.route(`**${endpoint}`, async (route) => {
@@ -174,15 +187,9 @@ test("main contact form shows a server error without losing the page", async ({
 test("floating contact form validates and submits safely with a mocked API", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
   await mockSuccessfulSubmission(page, "/api/floating-contact");
-  await page.goto("/");
-
-  await page.getByRole("button", { name: "Open contact form" }).click();
-  const dialog = page.getByRole("dialog", {
-    name: "Let’s start a conversation.",
-  });
-  const form = dialog.locator("form");
+  const form = await openCompletionForm(page, floatingCompletionFormCase);
+  const dialog = page.getByRole("dialog", { name: "Let’s start a conversation." });
 
   await submitForm(form);
   expect(
@@ -191,7 +198,7 @@ test("floating contact form validates and submits safely with a mocked API", asy
     ),
   ).toBe(false);
 
-  await fillRequiredFields(form);
+  await prepareValidCompletionForm(form);
   const requestPromise = page.waitForRequest((request) => {
     return (
       request.method() === "POST" &&

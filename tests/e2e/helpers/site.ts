@@ -146,17 +146,18 @@ export async function fillRequiredFields(form: Locator) {
   const selects = form.locator("select[required]:visible");
   for (let index = 0; index < (await selects.count()); index += 1) {
     const select = selects.nth(index);
-    const firstValidValue = await select.locator("option").evaluateAll((options) => {
-      const validOption = options.find((option) => {
-        const htmlOption = option as HTMLOptionElement;
-        return !htmlOption.disabled && htmlOption.value.trim().length > 0;
-      }) as HTMLOptionElement | undefined;
+    const options = select.locator("option:not(:disabled)");
 
-      return validOption?.value || "";
-    });
+    for (let optionIndex = 0; optionIndex < (await options.count()); optionIndex += 1) {
+      const option = options.nth(optionIndex);
+      const value = await option.getAttribute("value");
+      const label = (await option.textContent())?.trim() || "";
+      const effectiveValue = value ?? label;
 
-    if (firstValidValue) {
-      await select.selectOption(firstValidValue);
+      if (!effectiveValue.trim()) continue;
+
+      await select.selectOption(value === null ? { label } : { value });
+      break;
     }
   }
 
