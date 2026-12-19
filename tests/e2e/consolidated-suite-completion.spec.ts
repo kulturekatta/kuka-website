@@ -118,11 +118,11 @@ test("@completion NAV-REDIRECT-ONCE every legacy route redirects directly to its
 for (const route of publicRoutes) {
   test(`@completion NAV-ANCHORS ${route} reveals existing targets below any fixed header`, async ({ page }) => {
     test.setTimeout(90_000);
-    await page.goto(route, { waitUntil: "domcontentloaded" });
+    await page.goto(route, { waitUntil: "load" });
 
     const selector = 'main#main-content a[href*="#"]';
     const anchors = await page.locator(selector).evaluateAll((links) =>
-      links.flatMap((link, index) => {
+      links.flatMap((link) => {
         const style = getComputedStyle(link);
         const rect = link.getBoundingClientRect();
         if (
@@ -137,7 +137,7 @@ for (const route of publicRoutes) {
         const href = (link as HTMLAnchorElement).getAttribute("href") || "";
         const destination = new URL(href, window.location.href);
         return destination.hash && destination.origin === window.location.origin
-          ? [{ index, href, pathname: destination.pathname, hash: destination.hash }]
+          ? [{ href, pathname: destination.pathname, hash: destination.hash }]
           : [];
       }),
     );
@@ -148,18 +148,20 @@ for (const route of publicRoutes) {
         // Revisit the source only when the previous anchor led to another route.
         // Do not reload the source for each same-page anchor.
         if (new URL(page.url()).pathname !== new URL(route, page.url()).pathname) {
-          await page.goto(route, { waitUntil: "domcontentloaded" });
+          await page.goto(route, { waitUntil: "load" });
         }
 
         await page.addStyleTag({
           content: "html { scroll-behavior: auto !important; }",
         });
-        const link = page.locator(selector).nth(anchor.index);
+        const link = page
+          .locator(`main#main-content a[href="${anchor.href}"]:visible`)
+          .first();
         await expect(link, `Missing source anchor ${route} -> ${anchor.href}`).toHaveAttribute(
           "href",
           anchor.href,
         );
-        await link.evaluate((element: HTMLAnchorElement) => element.click());
+        await link.click();
 
         await expect.poll(
           () => {
