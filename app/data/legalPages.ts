@@ -1,3 +1,5 @@
+export const GENERAL_LEGAL_LAST_UPDATED = "December 19, 2026";
+
 export const legalPages = [
   {
     title: "Privacy Policy",

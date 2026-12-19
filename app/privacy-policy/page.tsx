@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPageLayout, { type LegalSection } from "../components/LegalPageLayout";
+import { GENERAL_LEGAL_LAST_UPDATED } from "../data/legalPages";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | KultureKatta",
@@ -78,6 +79,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>Persons under 18 should not independently submit personal information. Where a child’s information is needed, a parent, legal guardian or appropriately authorized institution should provide it, with parental or guardian consent as required by law. Identifiable promotional images of children require appropriate authorization. We use children’s information only for relevant purposes and subject to applicable safeguards.</p>
+        <p>We do not knowingly use children’s personal information for targeted advertising or behavioural monitoring. Parents and guardians should decline optional advertising cookies on devices used by children and contact us if they believe a child has provided information without appropriate authorization.</p>
       </>
     ),
   },
@@ -88,6 +90,7 @@ const sections: LegalSection[] = [
       <>
         <p>We retain information only as reasonably necessary for inquiries, engagements, applications, record-keeping, security, compliance and disputes. Information no longer required is deleted or anonymized, subject to lawful retention obligations. Browser campaign attribution is used for up to 30 days and expired information is removed when next checked; submitted inquiry records follow the applicable business retention requirements. Meta controls retention of data it receives.</p>
         <p>We use reasonable administrative, technical and organizational safeguards, although no system or transmission can be guaranteed completely secure.</p>
+        <p>If a personal-data breach occurs, we will investigate, take reasonable steps to limit harm and provide notices to affected individuals and authorities where applicable law requires them.</p>
       </>
     ),
   },
@@ -105,8 +108,9 @@ const sections: LegalSection[] = [
     title: "Your privacy rights and contact",
     content: (
       <>
-        <p>Subject to applicable law, you may request access, correction or deletion, withdraw consent, opt out of marketing or raise a privacy grievance. We may verify your identity and explain any lawful retention requirements. You may also request that we not retain application details for future opportunities.</p>
-        <p>Contact BuffyFish (OPC) Private Limited, operating as KultureKatta, at <a className={linkClass} href="mailto:hey@kulturekatta.com?subject=Privacy%20Request">hey@kulturekatta.com</a> (subject: Privacy Request) or <a className={linkClass} href="tel:+919730244996">+91 97302 44996</a> (phone/WhatsApp).</p>
+        <p>Subject to applicable law, including as relevant provisions come into force, you may ask for information about personal data being processed, request correction, completion, updating or erasure, withdraw consent, opt out of marketing, raise a privacy grievance or nominate another individual to exercise applicable rights in the event of death or incapacity. Withdrawing consent does not affect processing already carried out lawfully, and information may still be retained where required for an engagement, legal obligation or claim.</p>
+        <p>To exercise a privacy right or raise a grievance, email <a className={linkClass} href="mailto:hey@kulturekatta.com?subject=Privacy%20Request">hey@kulturekatta.com</a> with the subject “Privacy Request”, or call/WhatsApp <a className={linkClass} href="tel:+919730244996">+91 97302 44996</a>. We may verify your identity and will respond within the period required by applicable law. If a grievance remains unresolved after you have used our process, you may approach the Data Protection Board of India when the relevant statutory mechanism applies.</p>
+        <p>Privacy contact: BuffyFish (OPC) Private Limited, operating as KultureKatta, Pune, Maharashtra, India. The contact details above are monitored by a person authorized to answer questions about our processing of personal information.</p>
       </>
     ),
   },
@@ -128,6 +132,7 @@ export default function PrivacyPolicyPage() {
       iconLabel="Privacy and personal information"
       title="Privacy Policy"
       description="How we collect, use, store and protect personal information."
+      lastUpdated={GENERAL_LEGAL_LAST_UPDATED}
       currentPath="/privacy-policy"
       sections={sections}
     />

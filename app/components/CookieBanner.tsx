@@ -199,12 +199,11 @@ export default function CookieBanner() {
             id="cookie-banner-description"
             className="mt-2 text-sm leading-6 text-black/65"
           >
-            We use essential cookies and browser storage to keep the
-            KultureKatta website working. With your permission, we also
-            use optional analytics and advertising technologies,
-            including the Meta Pixel, to understand how people use the
-            site, measure campaign performance and improve our
-            communications.
+            We use first-party browser storage to remember your cookie
+            choice and campaign source. With your permission, we also use
+            optional advertising measurement, including the Meta Pixel,
+            to understand site use and campaign performance. Declining
+            optional cookies does not prevent website or form use.
           </p>
 
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">

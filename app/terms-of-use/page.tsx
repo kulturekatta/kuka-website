@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPageLayout, { type LegalSection } from "../components/LegalPageLayout";
+import { GENERAL_LEGAL_LAST_UPDATED } from "../data/legalPages";
 
 export const metadata: Metadata = {
   title: "Terms of Use | KultureKatta",
@@ -110,6 +111,16 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "complaints",
+    title: "Customer questions and grievances",
+    content: (
+      <>
+        <p>Questions about an inquiry, proposal, booking, payment, cancellation or experience may be sent through our <Link className={linkClass} href="/contact">Contact page</Link> or by email to <a className={linkClass} href="mailto:hey@kulturekatta.com?subject=Customer%20Grievance">hey@kulturekatta.com</a> with the subject “Customer Grievance”. Please include enough information for us to identify the relevant interaction and understand the requested resolution. We will acknowledge and handle complaints in accordance with applicable law.</p>
+        <p>Privacy requests and personal-data grievances are handled under our <Link className={linkClass} href="/privacy-policy">Privacy Policy</Link>.</p>
+      </>
+    ),
+  },
+  {
     id: "governing-law",
     title: "Liability, governing law and jurisdiction",
     content: (
@@ -136,6 +147,7 @@ export default function TermsOfUsePage() {
       iconLabel="Terms and website conditions"
       title="Terms of Use"
       description="The terms governing website use, inquiries and engagements."
+      lastUpdated={GENERAL_LEGAL_LAST_UPDATED}
       currentPath="/terms-of-use"
       sections={sections}
     />

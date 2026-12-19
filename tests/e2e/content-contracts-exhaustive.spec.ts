@@ -345,3 +345,44 @@ test("@exhaustive CONTENT-07 public pages contain no placeholders, localhost URL
     });
   }
 });
+
+test("@exhaustive CONTENT-08 legal pages publish current ownership, revision and archive status", async ({
+  page,
+}) => {
+  const legalPages = [
+    ["/privacy-policy", "Privacy Policy"],
+    ["/terms-of-use", "Terms of Use"],
+    ["/disclaimer", "Disclaimer"],
+    ["/cookie-policy", "Cookie Policy"],
+  ] as const;
+
+  for (const [route, title] of legalPages) {
+    await test.step(route, async () => {
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      const main = page.locator("main#main-content");
+
+      await expect(main.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(
+        main.getByText("Last updated: December 19, 2026", { exact: true }),
+      ).toBeVisible();
+      await expect(main).toContainText("BuffyFish (OPC) Private Limited");
+      await expect(main.locator('a[href^="mailto:hey@kulturekatta.com"]')).not.toHaveCount(0);
+      await expect(main.getByText("Katta Studio", { exact: true })).toHaveCount(0);
+
+      const related = main
+        .getByRole("heading", { name: "You may also want to read" })
+        .locator("xpath=ancestor::section[1]");
+      await expect(related.locator('a[href^="/"]')).toHaveCount(4);
+    });
+  }
+
+  await page.goto("/experiences/kirigami-paper-cutting-2026-nov/terms", {
+    waitUntil: "domcontentloaded",
+  });
+  const eventTerms = page.locator("main#main-content");
+  await expect(eventTerms.getByText("Archived event terms", { exact: true })).toBeVisible();
+  await expect(
+    eventTerms.getByText("Last updated: November 5, 2026", { exact: true }),
+  ).toBeVisible();
+  await expect(eventTerms.getByText("Katta Studio", { exact: true })).toHaveCount(0);
+});

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPageLayout, { type LegalSection } from "../components/LegalPageLayout";
+import { GENERAL_LEGAL_LAST_UPDATED } from "../data/legalPages";
 
 export const metadata: Metadata = {
   title: "Cookie Policy | KultureKatta",
@@ -29,8 +30,8 @@ const sections: LegalSection[] = [
     title: "Technologies we use",
     content: (
       <>
-        <p>kuka-cookie-consent-v1 — Essential local storage. Remembers acceptance or rejection of optional cookies until changed or cleared.</p>
-        <p>kuka-growth-attribution-v1 — First-party local storage for campaign attribution. May retain UTM parameters, Meta’s fbclid, original landing page and first-visit time so inquiries can be attributed after navigation. Used for up to 30 days; expired information is removed when next checked or earlier if cleared or replaced. This storage does not itself load Meta Pixel or send events to Meta.</p>
+        <p>kuka-cookie-consent-v1 — Strictly necessary preference storage. Remembers acceptance or rejection of optional cookies until changed or cleared.</p>
+        <p>kuka-growth-attribution-v1 — First-party campaign-attribution storage. It may retain UTM parameters, Meta’s fbclid, referrer, original landing page and first-visit time so an inquiry can be attributed after navigation. It is used for up to 30 days and may operate regardless of the optional-cookie choice; it does not itself load Meta Pixel or send events to Meta. You may remove it by clearing site data, without preventing use of the website or inquiry forms.</p>
         <p>_fbp and _fbc, where set — Optional Meta cookies or browser identifiers used for advertising measurement, with a documented duration of up to 90 days subject to Meta and browser settings.</p>
         <p>Essential technical processing also supports page delivery, forms, security, spam prevention and error diagnosis.</p>
       </>
@@ -82,6 +83,7 @@ export default function CookiePolicyPage() {
       iconLabel="Cookies and browser settings"
       title="Cookie Policy"
       description="How we use cookies, browser storage and advertising measurement."
+      lastUpdated={GENERAL_LEGAL_LAST_UPDATED}
       currentPath="/cookie-policy"
       sections={sections}
     />

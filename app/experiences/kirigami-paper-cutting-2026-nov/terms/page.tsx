@@ -6,7 +6,7 @@ import { kirigamiTermsHref, kirigamiWorkshop } from "../../../data/scheduledExpe
 
 export const metadata: Metadata = {
   title: "Kirigami Workshop — Event Terms | KultureKatta",
-  description: "Event-specific attendance, cancellation, transfer, privacy and filming terms for the 14 November 2026 Kirigami workshop at QALA in Pune.",
+  description: "The attendance, cancellation, transfer, privacy and filming terms that applied to the 14 November 2026 Kirigami workshop at QALA in Pune.",
   alternates: { canonical: kirigamiTermsHref },
 };
 
@@ -37,9 +37,9 @@ export default function KirigamiTerms() {
     <LegalPageLayout
       icon="📑"
       iconLabel="Kirigami workshop terms"
-      categoryLabel="Event-specific terms"
+      categoryLabel="Archived event terms"
       title="Good plans. Clear terms."
-      description="Kirigami Paper Cutting Workshop · Saturday, 14 November 2026 · 10 AM–12 noon · QALA Café & Co-works, Baner, Pune. Ages 12 and above; independent precision cutter use required."
+      description="The terms that applied to the Kirigami Paper Cutting Workshop held on Saturday, 14 November 2026 at QALA Café & Co-works, Baner, Pune."
       lastUpdated="November 5, 2026"
       currentPath={kirigamiTermsHref}
       backLink={{ href: kirigamiWorkshop.href, label: "Back to the workshop" }}
@@ -47,9 +47,9 @@ export default function KirigamiTerms() {
       closingNote={
         <div className="space-y-4 text-center">
           <div className="flex justify-center"><SemanticIcon icon="🗨️" label="Questions about your booking" size="card" /></div>
-          <p className="kk-card-title">Questions about your booking?</p>
+          <p className="kk-card-title">Questions about a past booking?</p>
           <p className="kk-body mx-auto max-w-2xl">
-            Contact KultureKatta before making payment if you need clarification about transfers, age restrictions, refunds, or publicity permissions.
+            Contact KultureKatta if you need clarification about the terms that applied to a booking, transfer, refund, or publicity permission.
           </p>
           <Link href="/contact" className="kk-button-dark inline-flex">
             Contact us

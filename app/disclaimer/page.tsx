@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPageLayout, { type LegalSection } from "../components/LegalPageLayout";
+import { GENERAL_LEGAL_LAST_UPDATED } from "../data/legalPages";
 
 export const metadata: Metadata = {
   title: "Disclaimer | KultureKatta",
@@ -68,6 +69,7 @@ export default function DisclaimerPage() {
       iconLabel="Important notices and responsibilities"
       title="Disclaimer"
       description="Important context about our experiences, website information and collaborators."
+      lastUpdated={GENERAL_LEGAL_LAST_UPDATED}
       currentPath="/disclaimer"
       sections={sections}
     />
