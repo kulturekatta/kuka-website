@@ -59,7 +59,7 @@ An internal idea not yet promised publicly: `id`, `workingTitle`, `hypothesis`, 
 
 ### Offer and ExternalListing
 
-`Offer`: currency, price/min/max, availability, validFrom/Through, inventory/capacity source, refund policy and purchase/enquiry URL.  
+`Offer`: currency, price/min/max, availability, validFrom/Through, inventory/capacity source, refund policy and purchase/enquiry URL.
 `ExternalListing`: provider, URL/ID, occurrence, displayed contact/date/status, account owner, last checked and correction state.
 
 ## Relationships

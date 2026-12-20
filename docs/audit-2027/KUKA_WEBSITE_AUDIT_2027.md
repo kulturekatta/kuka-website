@@ -1,7 +1,7 @@
 # KultureKatta.com Website Optimisation Audit and Plan — 2027
 
-**Audit date:** 19 December 2026  
-**Scope:** `kulturekatta.com` only. Katta Studio properties and URLs were deliberately excluded.  
+**Audit date:** 19 December 2026
+**Scope:** `kulturekatta.com` only. Katta Studio properties and URLs were deliberately excluded.
 **Mode:** read-only review of application code, content, configuration, dependencies, tests, Git state, the public production site, and public corroborating sources. No application or production changes were made.
 
 ## Executive finding

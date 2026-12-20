@@ -129,10 +129,10 @@ Every phase release requires:
 
 ## Success measures
 
-Foundation: zero broken redirect targets, 100% deployment traceability, full fact ownership, all form outcomes observable.  
-Authority: percentage of archive records verified, media permission coverage, facilitator/profile review freshness.  
-Discovery: indexed substantive entities, non-branded impressions/clicks, valid event enhancements, accurate AI/search answers.  
-Experience: field CWV pass rate, form completion/error rate, qualified enquiries, accessibility defect closure.  
+Foundation: zero broken redirect targets, 100% deployment traceability, full fact ownership, all form outcomes observable.
+Authority: percentage of archive records verified, media permission coverage, facilitator/profile review freshness.
+Discovery: indexed substantive entities, non-branded impressions/clicks, valid event enhancements, accurate AI/search answers.
+Experience: field CWV pass rate, form completion/error rate, qualified enquiries, accessibility defect closure.
 Governance: stale facts, overdue reviews, status/listing mismatches and correction time.
 
 Estimates are sequencing guidance, not a commitment. Resourcing, CMS choice, historic-data quality and founder review speed can materially change them.
