@@ -4,7 +4,11 @@ import {
   openCompletionForm,
   prepareValidCompletionForm,
 } from "./helpers/completion";
-import { fillRequiredFields, preparePage } from "./helpers/site";
+import {
+  COOKIE_CONSENT_KEY,
+  fillRequiredFields,
+  preparePage,
+} from "./helpers/site";
 
 type FormCase = {
   name: string;
@@ -12,6 +16,7 @@ type FormCase = {
   formSelector: string;
   endpoint: string;
   success: RegExp;
+  formId: string;
 };
 
 const formCases: FormCase[] = [
@@ -21,6 +26,7 @@ const formCases: FormCase[] = [
     formSelector: "#main-content form",
     endpoint: "/api/contact",
     success: /Thank you for getting in touch\. We’ve received your inquiry\./i,
+    formId: "general-contact",
   },
   {
     name: "organization inquiry form",
@@ -28,6 +34,7 @@ const formCases: FormCase[] = [
     formSelector: "#organization-inquiry form",
     endpoint: "/api/organization-inquiry",
     success: /Your inquiry has been received/i,
+    formId: "organization-inquiry",
   },
   {
     name: "private experience inquiry form",
@@ -35,6 +42,7 @@ const formCases: FormCase[] = [
     formSelector: "#private-enquiry form",
     endpoint: "/api/private-experiences",
     success: /Your inquiry has been sent/i,
+    formId: "private-experiences",
   },
   {
     name: "collaboration inquiry form",
@@ -42,6 +50,7 @@ const formCases: FormCase[] = [
     formSelector: "#partner-enquiry form",
     endpoint: "/api/partner-with-us",
     success: /Thank you for introducing yourself\. We’ve received your inquiry\./i,
+    formId: "partner-with-us",
   },
 ];
 
@@ -71,6 +80,34 @@ async function submitForm(form: Locator) {
     .locator('button[type="submit"], input[type="submit"]')
     .last()
     .click();
+}
+
+async function enableAdvertisingMeasurement(page: Page) {
+  await page.route("https://connect.facebook.net/**", async (route) => {
+    await route.abort();
+  });
+
+  await page.evaluate((consentKey) => {
+    window.localStorage.setItem(consentKey, "accepted");
+    window.dispatchEvent(new Event("kuka:cookie-consent-changed"));
+  }, COOKIE_CONSENT_KEY);
+}
+
+async function getTrackedLeadFormIds(page: Page) {
+  return page.evaluate(() => {
+    const fbq = (
+      window as typeof window & {
+        fbq?: { queue?: unknown[][] };
+      }
+    ).fbq;
+
+    return (fbq?.queue || [])
+      .filter((entry) => entry[0] === "track" && entry[1] === "Lead")
+      .map((entry) => {
+        const details = entry[2] as { form_id?: string } | undefined;
+        return details?.form_id;
+      });
+  });
 }
 
 async function prepareValidForm(form: Locator) {
@@ -127,6 +164,7 @@ for (const formCase of formCases) {
   }) => {
     await mockSuccessfulSubmission(page, formCase.endpoint);
     await page.goto(formCase.route);
+    await enableAdvertisingMeasurement(page);
 
     const form = page.locator(formCase.formSelector).first();
     await expect(form).toBeVisible();
@@ -145,6 +183,9 @@ for (const formCase of formCases) {
     await expect(
       page.locator("#main-content").getByText(formCase.success).first(),
     ).toBeVisible();
+    await expect.poll(() => getTrackedLeadFormIds(page)).toEqual([
+      formCase.formId,
+    ]);
   });
 
   test(`${formCase.name}: privacy link is present and correctly linked`, async ({
@@ -189,6 +230,7 @@ test("floating contact form validates and submits safely with a mocked API", asy
 }) => {
   await mockSuccessfulSubmission(page, "/api/floating-contact");
   const form = await openCompletionForm(page, floatingCompletionFormCase);
+  await enableAdvertisingMeasurement(page);
   const dialog = page.getByRole("dialog", { name: "Let’s start a conversation." });
 
   await submitForm(form);
@@ -209,4 +251,23 @@ test("floating contact form validates and submits safely with a mocked API", asy
   await requestPromise;
 
   await expect(dialog.getByRole("status")).toBeVisible();
+  await expect.poll(() => getTrackedLeadFormIds(page)).toEqual([
+    "floating-contact",
+  ]);
+});
+
+test("successful inquiry does not emit a Lead event without optional-cookie consent", async ({
+  page,
+}) => {
+  await mockSuccessfulSubmission(page, "/api/contact");
+  await page.goto("/contact");
+
+  const form = page.locator("#main-content form").first();
+  await prepareValidForm(form);
+  await submitForm(form);
+
+  await expect(
+    page.locator("#main-content").getByText(/We’ve received your inquiry/i).first(),
+  ).toBeVisible();
+  await expect.poll(() => getTrackedLeadFormIds(page)).toEqual([]);
 });

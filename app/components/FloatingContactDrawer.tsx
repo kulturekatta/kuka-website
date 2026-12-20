@@ -1,6 +1,7 @@
 "use client";
 
 import { getInquiryAttributionPayload } from "../lib/campaign-attribution";
+import { trackMetaLead } from "../lib/meta-pixel";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -323,6 +324,11 @@ export default function FloatingContactDrawer() {
       }
       startedAtRef.current = Date.now();
 
+      trackMetaLead({
+        formId: "floating-contact",
+        contentName: "Floating Contact Inquiry",
+        contentCategory: "Website Inquiry",
+      });
       setStatus("success");
       setStatusMessage(
         "Thank you. Your inquiry has been sent, and a confirmation email is on its way.",

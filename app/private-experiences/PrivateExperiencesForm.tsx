@@ -1,6 +1,7 @@
 "use client";
 
 import { getInquiryAttributionPayload } from "../lib/campaign-attribution";
+import { trackMetaLead } from "../lib/meta-pixel";
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -55,6 +56,11 @@ export default function PrivateExperiencesForm() {
       const result = (await response.json()) as { success?: boolean; message?: string };
       if (!response.ok || !result.success) throw new Error(result.message || "Unable to send your inquiry.");
       form.reset(); startedAt.current = Date.now();
+      trackMetaLead({
+        formId: "private-experiences",
+        contentName: "Private Experience Inquiry",
+        contentCategory: "Website Inquiry",
+      });
       setStatus("success"); setFeedback("Thank you! Your inquiry has been sent. Please check your email for a confirmation.");
     } catch (error) {
       setStatus("error"); setFeedback(error instanceof Error ? error.message : "Please try again.");

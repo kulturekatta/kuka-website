@@ -1,6 +1,7 @@
 "use client";
 
 import { getInquiryAttributionPayload } from "../lib/campaign-attribution";
+import { trackMetaLead } from "../lib/meta-pixel";
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
@@ -214,6 +215,11 @@ export default function OrganizationInquiryForm() {
       form.reset();
       clearDraft();
       startedAtRef.current = Date.now();
+      trackMetaLead({
+        formId: "organization-inquiry",
+        contentName: "Organization Inquiry",
+        contentCategory: "Website Inquiry",
+      });
       setStatus("success");
     } catch (error) {
       setStatus("error");
