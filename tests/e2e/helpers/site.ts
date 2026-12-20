@@ -55,6 +55,7 @@ export const redirectCases = [
   ["/moments", "/moods-and-moments#moments"],
   ["/experiences/kirigami-paper-cutting", "/experiences/kirigami-paper-cutting-2026-nov"],
   ["/experiences/kirigami-paper-cutting/terms", "/experiences/kirigami-paper-cutting-2026-nov/terms"],
+  ["/universe", "/experiences"],
   ["/explore", "/experiences"],
   ["/explore/workshops", "/experiences/workshops"],
   ["/explore-talks", "/experiences/talks"],

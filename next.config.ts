@@ -1,7 +1,30 @@
 import type { NextConfig } from "next";
 import { kirigamiTermsHref, kirigamiWorkshop } from "./app/data/scheduledExperiences";
 
+function safeReleaseValue(value: string | undefined) {
+  const sanitized = value?.trim().replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 80);
+  return sanitized || "local";
+}
+
+const commitReference = safeReleaseValue(
+  process.env.COMMIT_REF || process.env.GITHUB_SHA || process.env.KUKA_COMMIT_REF,
+);
+const buildReference = safeReleaseValue(
+  process.env.BUILD_ID || process.env.KUKA_BUILD_ID,
+);
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-KultureKatta-Commit", value: commitReference },
+          { key: "X-KultureKatta-Build", value: buildReference },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       {
@@ -31,7 +54,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/universe",
-        destination: "/kuka-universe",
+        destination: "/experiences",
         permanent: true,
       },
       {

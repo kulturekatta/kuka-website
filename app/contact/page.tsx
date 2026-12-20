@@ -1,6 +1,7 @@
 "use client";
 
 import { getInquiryAttributionPayload } from "../lib/campaign-attribution";
+import { trackMetaLead } from "../lib/meta-pixel";
 
 import Link from "next/link";
 import {
@@ -200,6 +201,11 @@ export default function ContactPage() {
       form.reset();
       window.sessionStorage.removeItem(CONTACT_DRAFT_KEY);
       startedAtRef.current = Date.now();
+      trackMetaLead({
+        formId: "general-contact",
+        contentName: "General Contact Inquiry",
+        contentCategory: "Website Inquiry",
+      });
       setStatus("success");
       setStatusMessage(
         "Thank you for getting in touch. We’ve received your inquiry.",

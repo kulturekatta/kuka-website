@@ -47,6 +47,26 @@ test("the intentional missing route returns the 404 response", async ({ page }) 
   expect(response?.status()).toBe(404);
 });
 
+test("responses expose build and commit references", async ({ request }) => {
+  const response = await request.get("/");
+  const commitHeader = response.headers()["x-kulturekatta-commit"];
+  const buildHeader = response.headers()["x-kulturekatta-build"];
+
+  expect(commitHeader).toMatch(
+    /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/,
+  );
+  expect(buildHeader).toMatch(
+    /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/,
+  );
+
+  if (process.env.COMMIT_REF) {
+    expect(commitHeader).toBe(process.env.COMMIT_REF);
+  }
+  if (process.env.BUILD_ID) {
+    expect(buildHeader).toBe(process.env.BUILD_ID);
+  }
+});
+
 test("public entry points expose no Studio brand links or contact choice", async ({ page }) => {
   for (const route of ["/", "/contact", "/about", "/our-team", "/search?q=studio"]) {
     await page.goto(route, { waitUntil: "domcontentloaded" });

@@ -1,6 +1,7 @@
 "use client";
 
 import { getInquiryAttributionPayload } from "../lib/campaign-attribution";
+import { trackMetaLead } from "../lib/meta-pixel";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -63,6 +64,11 @@ export default function PartnerForm() {
       });
       const result: { success?: boolean; message?: string } = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message || "Unable to submit your inquiry.");
+      trackMetaLead({
+        formId: "partner-with-us",
+        contentName: "Partner Inquiry",
+        contentCategory: "Website Inquiry",
+      });
       setStatus("success"); setMessage("Thank you for introducing yourself. We’ve received your inquiry.");
       form.reset(); startedAt.current = Date.now();
     } catch (error) {
