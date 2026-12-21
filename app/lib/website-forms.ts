@@ -1,3 +1,5 @@
+import "server-only";
+
 import { createHash } from "node:crypto";
 import { Resend } from "resend";
 
@@ -38,7 +40,138 @@ type GlobalFormState = typeof globalThis & {
   __kukaFormRateLimits?: Map<string, RateLimitEntry>;
 };
 
+type WebsiteFormRequestFailure = {
+  status: number;
+  message: string;
+};
+
+const MAX_WEBSITE_FORM_BODY_BYTES = 32 * 1024;
+const SAFE_WEBSITE_FORM_FAILURE_CODES = new Set([
+  "FORM_CONFIGURATION_MISSING",
+  "FORM_RECIPIENT_INVALID",
+  "PUBLIC_CONTACT_INVALID",
+  "INTERNAL_EMAIL_FAILED",
+]);
+
+class WebsiteFormRequestError extends Error {
+  constructor(
+    code: string,
+    readonly status: number,
+    readonly clientMessage: string,
+  ) {
+    super(code);
+    this.name = "WebsiteFormRequestError";
+  }
+}
+
 const globalFormState = globalThis as GlobalFormState;
+
+function requestError(
+  code: string,
+  status: number,
+  clientMessage: string,
+): WebsiteFormRequestError {
+  return new WebsiteFormRequestError(code, status, clientMessage);
+}
+
+export async function readWebsiteFormJson<T extends object>(
+  request: Request,
+  maxBytes = MAX_WEBSITE_FORM_BODY_BYTES,
+): Promise<T> {
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!/^application\/(?:[a-z0-9.+-]+\+)?json(?:\s*;|$)/i.test(contentType)) {
+    throw requestError(
+      "UNSUPPORTED_CONTENT_TYPE",
+      415,
+      "Invalid submission format.",
+    );
+  }
+
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength) {
+    const length = Number(declaredLength);
+    if (!Number.isSafeInteger(length) || length < 0) {
+      throw requestError("INVALID_CONTENT_LENGTH", 400, "Invalid submission data.");
+    }
+    if (length > maxBytes) {
+      throw requestError("REQUEST_BODY_TOO_LARGE", 413, "Submission is too large.");
+    }
+  }
+
+  if (!request.body) {
+    throw requestError("EMPTY_REQUEST_BODY", 400, "Invalid submission data.");
+  }
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let body = "";
+  let receivedBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+
+    receivedBytes += value.byteLength;
+    if (receivedBytes > maxBytes) {
+      await reader.cancel();
+      throw requestError("REQUEST_BODY_TOO_LARGE", 413, "Submission is too large.");
+    }
+
+    body += decoder.decode(value, { stream: true });
+  }
+  body += decoder.decode();
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    throw requestError("INVALID_JSON", 400, "Invalid submission data.");
+  }
+
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw requestError("INVALID_JSON_OBJECT", 400, "Invalid submission data.");
+  }
+
+  return parsed as T;
+}
+
+export function getWebsiteFormRequestFailure(
+  error: unknown,
+): WebsiteFormRequestFailure | null {
+  if (!(error instanceof WebsiteFormRequestError)) {
+    return null;
+  }
+
+  return {
+    status: error.status,
+    message: error.clientMessage,
+  };
+}
+
+export function logWebsiteFormFailure(scope: string, error: unknown): void {
+  const code =
+    error instanceof Error && SAFE_WEBSITE_FORM_FAILURE_CODES.has(error.message)
+      ? error.message
+      : "UNEXPECTED_ERROR";
+
+  console.error(`[${scope}] Submission failed`, { code });
+}
+
+function getSafeProviderFailure(error: unknown) {
+  if (!error || typeof error !== "object") {
+    return { statusCode: null };
+  }
+
+  const candidate = error as { statusCode?: unknown };
+  const statusCode =
+    typeof candidate.statusCode === "number" && Number.isInteger(candidate.statusCode)
+      ? candidate.statusCode
+      : null;
+
+  return { statusCode };
+}
 
 export function cleanText(value: unknown, maxLength = 500): string {
   if (typeof value !== "string") {
@@ -517,10 +650,9 @@ export async function sendWebsiteForm(
   });
 
   if (internalResult.error || !internalResult.data?.id) {
-    console.error("[website-forms] Internal email failed:", {
+    console.error("[website-forms] Internal email failed", {
       formName: submission.formName,
-      error: internalResult.error,
-      data: internalResult.data,
+      provider: getSafeProviderFailure(internalResult.error),
     });
 
     throw new Error("INTERNAL_EMAIL_FAILED");
@@ -551,10 +683,9 @@ export async function sendWebsiteForm(
   });
 
   if (acknowledgementResult.error || !acknowledgementResult.data?.id) {
-    console.error("[website-forms] Acknowledgement email failed:", {
+    console.error("[website-forms] Acknowledgement email failed", {
       formName: submission.formName,
-      error: acknowledgementResult.error,
-      data: acknowledgementResult.data,
+      provider: getSafeProviderFailure(acknowledgementResult.error),
     });
   }
 

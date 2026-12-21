@@ -4,10 +4,13 @@ import {
   cleanEmail,
   cleanText,
   hasValidConsent,
+  getWebsiteFormRequestFailure,
   isHoneypotTriggered,
   isRateLimited,
   isSubmissionTooFast,
   isValidEmail,
+  logWebsiteFormFailure,
+  readWebsiteFormJson,
   sendWebsiteForm,
 } from "@/app/lib/website-forms";
 
@@ -44,7 +47,7 @@ const interestLabels: Record<string, string> = {
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as ContactBody;
+    const body = await readWebsiteFormJson<ContactBody>(request);
 
     if (isHoneypotTriggered(body.formGuard)) {
       return NextResponse.json({ success: true, message: "Enquiry received." });
@@ -138,7 +141,15 @@ export async function POST(request: Request) {
       message: "Your enquiry has been sent.",
     });
   } catch (error) {
-    console.error("[contact-form] Submission failed:", error);
+    const requestFailure = getWebsiteFormRequestFailure(error);
+    if (requestFailure) {
+      return NextResponse.json(
+        { success: false, message: requestFailure.message },
+        { status: requestFailure.status },
+      );
+    }
+
+    logWebsiteFormFailure("contact-form", error);
 
     return NextResponse.json(
       {

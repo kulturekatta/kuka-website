@@ -8,6 +8,7 @@
     "start": "next start",
     "archive:admin": "node scripts/archive-admin/server.mjs",
     "lint": "eslint",
+    "audit:security": "npm audit --omit=dev --audit-level=high",
     "audit:icons": "node scripts/icon-audit.cjs",
     "test:e2e": "playwright test --project=chromium",
     "test:e2e:all": "playwright test",
