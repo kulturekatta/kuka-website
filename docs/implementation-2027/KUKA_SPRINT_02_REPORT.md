@@ -4,7 +4,8 @@
 **Scope:** `kulturekatta.com` application security (`SEC-001`)  
 **Branch:** `implementation/sprint-02`  
 **Implementation commit:** `99596acc5e560a707858945afb3a3207a41b502a`  
-**Release status:** Pushed to `origin/implementation/sprint-02`; pull request, Deploy Preview, merge and production deployment pending.
+**WebKit compatibility follow-up:** `6e34412f0463b5527668e1cd360d990f3af8495b`
+**Release status:** GitHub PR #12 open; checks and Deploy Preview rerun pending; not merged or deployed.
 
 ## Outcome
 
@@ -71,6 +72,9 @@ Tests and records:
 - A 92-case compatibility selection passed 91 cases; one test saw a transient aborted Next.js chunk while rapidly traversing routes. The failure moved to a different route on retry, and the isolated exhaustive runtime check then passed. No CSP console error occurred.
 - The final full Chromium production-mode matrix passed 377 cases with one intentional opt-in real-submission case skipped.
 - The new security suite passed 16/16 in Firefox and 16/16 in WebKit.
+- The first PR WebKit run exposed that `upgrade-insecure-requests` upgraded local production-mode HTTP assets to HTTPS, preventing WebKit from loading the Next.js CSS and scripts. The unnecessary directive was removed because deployed Netlify origins are already HTTPS.
+- The formerly failing WebKit `/experiences#curiosity-generator` check passed 10/10 after the correction.
+- The strengthened browser-level security suite then passed 48/48 across Chromium, Firefox and WebKit and now asserts that first-party Next.js scripts and styles are not blocked by the policy.
 - `npm audit --audit-level=low` reported zero vulnerabilities after patching transitive development dependencies.
 - `git diff --check` passed before the implementation commit.
 
@@ -93,4 +97,4 @@ Tests and records:
 
 ## Recommended next action
 
-Open a pull request from `implementation/sprint-02` against `main` and approve only a Netlify Deploy Preview. Do not merge or deploy to production until the preview acceptance checks pass and explicit production approval is given.
+Wait for all GitHub PR #12 checks and the refreshed Netlify Deploy Preview to pass, then complete the preview acceptance checks above. Do not merge or deploy to production until those checks pass and explicit production approval is given.
