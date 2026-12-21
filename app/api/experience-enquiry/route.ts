@@ -1,7 +1,19 @@
 import { NextResponse } from "next/server";
 import { hasExperienceEnded, kirigamiWorkshop } from "@/app/data/scheduledExperiences";
 import { attributionEmailFields } from "@/app/lib/website-attribution-email";
-import { cleanEmail, cleanText, hasValidConsent, isHoneypotTriggered, isRateLimited, isSubmissionTooFast, isValidEmail, sendWebsiteForm } from "@/app/lib/website-forms";
+import {
+  cleanEmail,
+  cleanText,
+  getWebsiteFormRequestFailure,
+  hasValidConsent,
+  isHoneypotTriggered,
+  isRateLimited,
+  isSubmissionTooFast,
+  isValidEmail,
+  logWebsiteFormFailure,
+  readWebsiteFormJson,
+  sendWebsiteForm,
+} from "@/app/lib/website-forms";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +31,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = (await request.json()) as EnquiryBody;
+    const body = await readWebsiteFormJson<EnquiryBody>(request);
     if (isHoneypotTriggered(body.formGuard)) return NextResponse.json({ success: true, message: "Enquiry received." });
     if (isRateLimited(request, "experience-enquiry")) return NextResponse.json({ success: false, message: "Too many submissions. Please try again later." }, { status: 429 });
     if (isSubmissionTooFast(body.startedAt)) return NextResponse.json({ success: false, message: "Please wait a moment and try again." }, { status: 400 });
@@ -60,7 +72,15 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ success: true, message: "Your workshop enquiry was sent. This is not a confirmed booking." });
   } catch (error) {
-    console.error("[experience-enquiry] Submission failed:", error);
+    const requestFailure = getWebsiteFormRequestFailure(error);
+    if (requestFailure) {
+      return NextResponse.json(
+        { success: false, message: requestFailure.message },
+        { status: requestFailure.status },
+      );
+    }
+
+    logWebsiteFormFailure("experience-enquiry", error);
     return NextResponse.json({ success: false, message: "Unable to send the workshop enquiry. Please try again." }, { status: 500 });
   }
 }

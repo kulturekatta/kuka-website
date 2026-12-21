@@ -1,9 +1,9 @@
 import { attributionEmailFields } from "@/app/lib/website-attribution-email";
 import { NextResponse } from "next/server";
 import {
-  cleanEmail, cleanText, hasValidConsent, isHoneypotTriggered,
-  isRateLimited, isSubmissionTooFast, isValidEmail, isValidHttpUrl,
-  sendWebsiteForm,
+  cleanEmail, cleanText, getWebsiteFormRequestFailure, hasValidConsent,
+  isHoneypotTriggered, isRateLimited, isSubmissionTooFast, isValidEmail,
+  isValidHttpUrl, logWebsiteFormFailure, readWebsiteFormJson, sendWebsiteForm,
 } from "@/app/lib/website-forms";
 
 export const runtime = "nodejs";
@@ -50,9 +50,7 @@ const interests = [
 
 export async function POST(request: Request) {
   try {
-    const contentType = request.headers.get("content-type") || "";
-    if (!contentType.includes("application/json")) return NextResponse.json({ success: false, message: "Invalid submission format." }, { status: 415 });
-    const body = await request.json() as Record<string, unknown>;
+    const body = await readWebsiteFormJson<Record<string, unknown>>(request);
     if (isHoneypotTriggered(body.formGuard)) return NextResponse.json({ success: true, message: "Enquiry received." });
     if (isRateLimited(request, "partner-with-us")) return NextResponse.json({ success: false, message: "Too many attempts. Please try again later." }, { status: 429 });
     if (isSubmissionTooFast(body.startedAt)) return NextResponse.json({ success: false, message: "Please wait a moment and try again." }, { status: 400 });
@@ -93,7 +91,15 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ success: true, message: "Partnership enquiry sent." });
   } catch (error) {
-    console.error("[partner-with-us] Submission failed", error);
+    const requestFailure = getWebsiteFormRequestFailure(error);
+    if (requestFailure) {
+      return NextResponse.json(
+        { success: false, message: requestFailure.message },
+        { status: requestFailure.status },
+      );
+    }
+
+    logWebsiteFormFailure("partner-with-us", error);
     return NextResponse.json({ success: false, message: "Unable to submit the enquiry. Please email partners@kulturekatta.com." }, { status: 500 });
   }
 }

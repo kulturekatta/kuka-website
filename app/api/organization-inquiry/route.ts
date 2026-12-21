@@ -4,11 +4,14 @@ import {
   cleanEmail,
   cleanList,
   cleanText,
+  getWebsiteFormRequestFailure,
   hasValidConsent,
   isHoneypotTriggered,
   isRateLimited,
   isSubmissionTooFast,
   isValidEmail,
+  logWebsiteFormFailure,
+  readWebsiteFormJson,
   sendWebsiteForm,
 } from "@/app/lib/website-forms";
 
@@ -42,7 +45,7 @@ type OrganizationInquiryBody = {
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as OrganizationInquiryBody;
+    const body = await readWebsiteFormJson<OrganizationInquiryBody>(request);
 
     if (isHoneypotTriggered(body.formGuard)) {
       return NextResponse.json({ success: true, message: "Inquiry received." });
@@ -165,7 +168,15 @@ export async function POST(request: Request) {
       message: "Your inquiry has been sent.",
     });
   } catch (error) {
-    console.error("[organization-inquiry] Submission failed:", error);
+    const requestFailure = getWebsiteFormRequestFailure(error);
+    if (requestFailure) {
+      return NextResponse.json(
+        { success: false, message: requestFailure.message },
+        { status: requestFailure.status },
+      );
+    }
+
+    logWebsiteFormFailure("organization-inquiry", error);
 
     return NextResponse.json(
       {
