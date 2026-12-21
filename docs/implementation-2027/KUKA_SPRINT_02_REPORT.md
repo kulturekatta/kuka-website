@@ -4,7 +4,7 @@
 **Scope:** `kulturekatta.com` application security (`SEC-001`)  
 **Branch:** `implementation/sprint-02`  
 **Implementation commit:** `99596acc5e560a707858945afb3a3207a41b502a`  
-**Release status:** Locally verified; not pushed, merged or deployed.
+**Release status:** Pushed to `origin/implementation/sprint-02`; pull request, Deploy Preview, merge and production deployment pending.
 
 ## Outcome
 
@@ -93,4 +93,4 @@ Tests and records:
 
 ## Recommended next action
 
-Push `implementation/sprint-02`, open a pull request against `main`, and approve only a Netlify Deploy Preview. Do not merge or deploy to production until the preview acceptance checks pass and explicit production approval is given.
+Open a pull request from `implementation/sprint-02` against `main` and approve only a Netlify Deploy Preview. Do not merge or deploy to production until the preview acceptance checks pass and explicit production approval is given.
