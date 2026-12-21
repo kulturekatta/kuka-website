@@ -8,12 +8,49 @@ const ACTIVE_FORM_ENDPOINTS = [
   "/api/private-experiences",
 ] as const;
 
-test("pages expose the enforced security policy", async ({ request }) => {
-  const response = await request.get("/");
+test("pages expose the enforced security policy without blocking app assets", async ({ page }) => {
+  const failedAppResources: string[] = [];
+  const isAppAsset = (url: string, resourceType: string) => {
+    const pathname = new URL(url).pathname;
+    return (
+      ["script", "stylesheet"].includes(resourceType) &&
+      pathname.startsWith("/_next/static/")
+    );
+  };
 
-  expect(response.status()).toBe(200);
+  page.on("requestfailed", (request) => {
+    if (isAppAsset(request.url(), request.resourceType())) {
+      failedAppResources.push(
+        `${request.resourceType()}: ${request.url()} — ${request.failure()?.errorText}`,
+      );
+    }
+  });
+  page.on("response", (assetResponse) => {
+    const request = assetResponse.request();
+    if (
+      isAppAsset(assetResponse.url(), request.resourceType()) &&
+      assetResponse.status() >= 400
+    ) {
+      failedAppResources.push(
+        `${request.resourceType()}: ${assetResponse.status()} ${assetResponse.url()}`,
+      );
+    }
+  });
 
-  const headers = response.headers();
+  const response = await page.goto("/", { waitUntil: "load" });
+
+  expect(response?.status()).toBe(200);
+  expect(failedAppResources).toEqual([]);
+  expect(
+    await page.evaluate(() =>
+      Array.from(document.styleSheets).some((sheet) =>
+        sheet.href?.includes("/_next/static/"),
+      ),
+    ),
+    "A first-party Next.js stylesheet should be applied",
+  ).toBe(true);
+
+  const headers = await response!.allHeaders();
   const csp = headers["content-security-policy"];
 
   expect(csp).toContain("default-src 'self'");
